@@ -1,0 +1,335 @@
+import { useState, useRef } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import DogAvatar from '../components/DogAvatar'
+import BarkButton from '../components/BarkButton'
+import LostDogModal from '../components/LostDogModal'
+import { ChevronLeftIcon, MessageIcon } from '../components/Icons'
+import { followedDogs, myDog, vibeConfig, milestoneTypes } from '../data/sample'
+import { useNiko } from '../context/NikoContext'
+import { useApp } from '../context/AppContext'
+
+const TODAY_MD = (() => {
+  const d = new Date()
+  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+})()
+
+export default function DogProfile() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { nikoLive } = useNiko()
+  const { lostDogs, setDogPhoto } = useApp()
+  const photoInputRef = useRef(null)
+
+  const allDogs = [nikoLive, ...followedDogs, myDog]
+  const dog = allDogs.find(d => d.id === id)
+
+  const [following, setFollowing] = useState(id !== myDog.id)
+  const [showLostModal, setShowLostModal] = useState(false)
+
+  const handlePhotoFile = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => setDogPhoto(dog.id, ev.target.result)
+    reader.readAsDataURL(file)
+    e.target.value = ''
+  }
+
+  if (!dog) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 text-gray-400">
+        <p className="text-4xl mb-2">🐾</p>
+        <p className="font-medium">Dog not found</p>
+        <button onClick={() => navigate(-1)} className="mt-4 text-sm text-[#1D9E75] font-semibold">Go back</button>
+      </div>
+    )
+  }
+
+  const isMe = id === myDog.id
+  const vibe = dog.vibe ? vibeConfig[dog.vibe] : null
+  const friends = (dog.friends || [])
+    .map(fid => allDogs.find(d => d.id === fid))
+    .filter(Boolean)
+
+  const sexLabel = dog.sex === 'male' ? '♂' : '♀'
+  const isSenior = (dog.age ?? 0) >= 8
+
+  const joinedLabel = (() => {
+    if (!dog.joinedAt) return null
+    const diffDays = Math.floor((Date.now() - new Date(dog.joinedAt).getTime()) / 86400000)
+    if (diffDays === 0) return 'Joined today 🐾'
+    if (diffDays < 30) return `Joined ${diffDays}d ago`
+    if (diffDays < 365) return `Joined ${Math.floor(diffDays / 30)}mo ago`
+    return `Joined ${Math.floor(diffDays / 365)}yr ago`
+  })()
+  const isLost = !!lostDogs[dog.id]
+  const isBirthday = dog.birthday === TODAY_MD
+  const isGotchaDay = dog.gotchaDay === TODAY_MD
+
+  return (
+    <div className="pb-4">
+      {/* Header */}
+      <div className="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-gray-100 px-4 py-3 flex items-center gap-3">
+        <button onClick={() => navigate(-1)} className="p-1 -ml-1 rounded-full hover:bg-gray-100 transition-colors">
+          <ChevronLeftIcon className="w-5 h-5 text-gray-700" />
+        </button>
+        <span className="font-bold text-gray-900">{dog.name}</span>
+        {isLost && (
+          <span className="ml-auto flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold border border-red-200">
+            🚨 Lost
+          </span>
+        )}
+      </div>
+
+      {/* Hero */}
+      <div className="bg-white pb-4">
+        <div className="flex flex-col items-center pt-6 pb-2 px-4">
+          <div className="relative">
+            <DogAvatar dog={dog} size="xl" showStatus />
+            {dog.status === 'checked-in' && (
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                <span className="text-white text-[10px] font-black">✓</span>
+              </div>
+            )}
+            {isMe && (
+              <>
+                <button
+                  onClick={() => photoInputRef.current?.click()}
+                  className="absolute bottom-0 right-0 w-8 h-8 bg-[#1D9E75] rounded-full border-2 border-white flex items-center justify-center shadow-md active:scale-90 transition-transform"
+                  title="Change profile photo"
+                >
+                  <span className="text-sm">📷</span>
+                </button>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoFile}
+                />
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 mt-3">
+            <h1 className="text-2xl font-black text-gray-900">{dog.name}</h1>
+            {dog.isMascot && <span className="text-xl">⭐</span>}
+            {isSenior && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500 border border-gray-200">
+                🐾 Senior
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-gray-500 mt-0.5">
+            {dog.breed} · {dog.age}yr · {sexLabel}
+          </p>
+          {joinedLabel && (
+            <p className="text-xs text-gray-400 mt-1">{joinedLabel}{dog.isMascot ? ' · Barkside\'s founding pup' : ''}</p>
+          )}
+
+          {/* Birthday banner */}
+          {isBirthday && (
+            <div className="mt-3 w-full px-4 py-2.5 bg-pink-50 rounded-2xl border border-pink-200 flex items-center gap-2">
+              <span className="text-lg">🎂</span>
+              <div className="flex-1">
+                <p className="text-sm font-black text-pink-700">Happy Birthday, {dog.name}!</p>
+                <p className="text-xs text-pink-500 mt-0.5">Bark to wish them a happy birthday 🐾</p>
+              </div>
+            </div>
+          )}
+
+          {/* Gotcha Day banner */}
+          {isGotchaDay && (
+            <div className="mt-3 w-full px-4 py-2.5 bg-purple-50 rounded-2xl border border-purple-200 flex items-center gap-2">
+              <span className="text-lg">🏠</span>
+              <div className="flex-1">
+                <p className="text-sm font-black text-purple-700">Gotcha Day!</p>
+                <p className="text-xs text-purple-500 mt-0.5">Forever home anniversary — bark to celebrate!</p>
+              </div>
+            </div>
+          )}
+
+          {/* Lost dog banner */}
+          {isLost && (
+            <div className="mt-3 w-full px-4 py-2.5 bg-red-50 rounded-2xl border border-red-300 flex items-center gap-2">
+              <span className="text-lg">🚨</span>
+              <div className="flex-1">
+                <p className="text-sm font-black text-red-700">{dog.name} is reported missing</p>
+                <p className="text-xs text-red-500 mt-0.5">Alert active · Barkside users notified</p>
+              </div>
+            </div>
+          )}
+
+          {/* Checked-in banner */}
+          {dog.status === 'checked-in' && (
+            <div className="mt-3 w-full px-4 py-2.5 bg-[#e8f7f2] rounded-2xl border border-[#c3e9da] flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-[#156844]">At {dog.park}</p>
+                {vibe && (
+                  <p className="text-xs text-[#1D9E75] mt-0.5">
+                    {vibe.emoji} {dog.vibe} · {dog.checkinTime}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Home resting banner */}
+          {dog.homeResting && (
+            <div className="mt-3 w-full px-4 py-2.5 bg-gray-100 rounded-2xl border border-gray-200 flex items-center gap-2">
+              <span className="text-base">🌙</span>
+              <p className="text-sm font-semibold text-gray-600">Home resting 🐾 — back tomorrow!</p>
+            </div>
+          )}
+
+          {/* Actions */}
+          {!isMe && (
+            <div className="flex gap-3 mt-4 w-full">
+              <button
+                onClick={() => setFollowing(f => !f)}
+                className={`flex-1 py-2.5 rounded-2xl font-bold text-sm transition-all active:scale-95 border-2 ${
+                  following
+                    ? 'bg-white text-[#1D9E75] border-[#1D9E75]'
+                    : 'bg-[#1D9E75] text-white border-[#1D9E75]'
+                }`}
+              >
+                {following ? '✓ Following' : '+ Follow'}
+              </button>
+              <button className="flex-1 py-2.5 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-700 flex items-center justify-center gap-2 active:scale-95 transition-transform">
+                <MessageIcon className="w-4 h-4" />
+                Message
+              </button>
+            </div>
+          )}
+
+          {/* Lost Dog Alert button */}
+          <button
+            onClick={() => setShowLostModal(true)}
+            className={`mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 active:scale-95 transition-all ${
+              isLost
+                ? 'bg-red-600 text-white border-red-600'
+                : 'border-red-200 text-red-500 bg-red-50'
+            }`}
+          >
+            {isLost ? '🚨 Manage Lost Dog Alert' : '🚨 Report Lost Dog'}
+          </button>
+        </div>
+
+        {/* Stats row */}
+        <div className="mx-4 mt-4 bg-gray-50 rounded-2xl py-4 px-2">
+          <div className="flex divide-x divide-gray-200">
+            <div className="flex-1 flex flex-col items-center gap-0.5">
+              <span className="text-xl font-black text-gray-900">{dog.stats.visits}</span>
+              <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Park visits</span>
+            </div>
+            <div className="flex-1 flex flex-col items-center gap-0.5">
+              <span className="text-xl font-black text-gray-900">{dog.stats.followers}</span>
+              <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Followers</span>
+            </div>
+            <div className="flex-1 flex flex-col items-center gap-0.5">
+              <span className="text-xl font-black text-gray-900">{dog.stats.palMatches}</span>
+              <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Pal matches</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bark button */}
+      <div className="bg-white mt-3 px-4 py-3 flex items-center gap-4">
+        <BarkButton dogId={dog.id} baseCount={dog.barks ?? 0} />
+        <button className="flex items-center gap-1.5 text-sm font-medium text-gray-400">
+          <MessageIcon className="w-5 h-5" />
+          <span>{dog.comments ?? 0}</span>
+        </button>
+      </div>
+
+      {/* Milestones */}
+      {dog.milestones && dog.milestones.length > 0 && (
+        <div className="bg-white mt-3 px-4 py-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Milestones</h3>
+          <div className="flex flex-wrap gap-2">
+            {dog.milestones.map(key => {
+              const m = milestoneTypes[key]
+              if (!m) return null
+              return (
+                <span
+                  key={key}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#e8f7f2] text-[#156844] border border-[#c3e9da]"
+                >
+                  <span>{m.emoji}</span> {m.label}
+                </span>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Personality */}
+      {dog.personality && dog.personality.length > 0 && (
+        <div className="bg-white mt-3 px-4 py-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Personality</h3>
+          <div className="flex flex-wrap gap-2">
+            {dog.personality.map(({ label, type }) => (
+              <span
+                key={label}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                  type === 'positive'
+                    ? 'bg-[#e8f7f2] text-[#156844] border-[#c3e9da]'
+                    : 'bg-amber-50 text-amber-700 border-amber-200'
+                }`}
+              >
+                {type === 'headsup' ? '⚠ ' : ''}{label}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Hangout spots */}
+      {dog.hangouts && dog.hangouts.length > 0 && (
+        <div className="bg-white mt-3 px-4 py-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Hangout spots</h3>
+          <div className="flex flex-col gap-2">
+            {dog.hangouts.map(({ park, frequency }) => (
+              <div key={park} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#e8f7f2] flex items-center justify-center">
+                    <span className="text-base">🌳</span>
+                  </div>
+                  <span className="text-sm font-semibold text-gray-800">{park}</span>
+                </div>
+                <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                  frequency === 'Regular' ? 'bg-[#e8f7f2] text-[#1D9E75]' : 'bg-gray-100 text-gray-500'
+                }`}>
+                  {frequency}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Park friends */}
+      {friends.length > 0 && (
+        <div className="bg-white mt-3 px-4 py-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Park friends</h3>
+          <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
+            {friends.map(friend => (
+              <Link key={friend.id} to={`/dog/${friend.id}`} className="flex flex-col items-center gap-1.5 flex-shrink-0">
+                <DogAvatar dog={friend} size="md" showStatus ring />
+                <span className="text-[10px] text-gray-600 font-medium text-center max-w-[52px] truncate">
+                  {friend.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {showLostModal && (
+        <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />
+      )}
+    </div>
+  )
+}
