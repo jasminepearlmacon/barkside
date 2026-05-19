@@ -48,62 +48,11 @@ export function UserCircleIcon({ className = 'w-5 h-5' }) {
 }
 
 export function DogMeIcon({ className = 'w-5 h-5' }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      {/* Body */}
-      <ellipse cx="10.5" cy="15.5" rx="6" ry="3.5" />
-      {/* Head */}
-      <circle cx="18" cy="9.5" r="2.8" />
-      {/* Floppy ear */}
-      <path d="M16.5 7.2 Q15 5.5 16.2 8.8" />
-      {/* Neck */}
-      <path d="M15.5 12.2 Q15 13.2 14.5 13.5" />
-      {/* Tail up */}
-      <path d="M4.5 13.8 C3 12 3 10 4.8 9.2" />
-      {/* Front legs */}
-      <line x1="14.5" y1="18.8" x2="14" y2="22" />
-      <line x1="12.5" y1="19" x2="12" y2="22" />
-      {/* Back legs */}
-      <line x1="9" y1="19" x2="8.5" y2="22" />
-      <line x1="7" y1="18.8" x2="6.5" y2="22" />
-    </svg>
-  )
+  return <img src="/me-icon.png" className={className} alt="" style={{ objectFit: 'contain' }} />
 }
 
 export function TwoDogsIcon({ className = 'w-5 h-5' }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      {/* Left dog — facing right */}
-      {/* Body */}
-      <ellipse cx="5" cy="16.5" rx="3.5" ry="2.5" />
-      {/* Head */}
-      <circle cx="9.5" cy="10.5" r="2" />
-      {/* Floppy ear */}
-      <path d="M8.2 8.8 Q7 7 8.2 10" />
-      {/* Neck */}
-      <path d="M9.5 12.5 Q9 13.5 8 14.5" />
-      {/* Tail */}
-      <path d="M1.5 15 C0.8 13 1.5 11.5 3 11.5" />
-      {/* Legs */}
-      <line x1="7" y1="19" x2="6.5" y2="21.5" />
-      <line x1="4" y1="19" x2="3.5" y2="21.5" />
-
-      {/* Right dog — facing left */}
-      {/* Body */}
-      <ellipse cx="19" cy="16.5" rx="3.5" ry="2.5" />
-      {/* Head */}
-      <circle cx="14.5" cy="10.5" r="2" />
-      {/* Floppy ear */}
-      <path d="M15.8 8.8 Q17 7 15.8 10" />
-      {/* Neck */}
-      <path d="M14.5 12.5 Q15 13.5 16 14.5" />
-      {/* Tail */}
-      <path d="M22.5 15 C23.2 13 22.5 11.5 21 11.5" />
-      {/* Legs */}
-      <line x1="17" y1="19" x2="17.5" y2="21.5" />
-      <line x1="20" y1="19" x2="20.5" y2="21.5" />
-    </svg>
-  )
+  return <img src="/pals-icon.png" className={className} alt="" style={{ objectFit: 'contain' }} />
 }
 
 export function BellIcon({ className = 'w-5 h-5' }) {

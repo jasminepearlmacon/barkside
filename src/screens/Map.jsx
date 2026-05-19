@@ -11,6 +11,110 @@ import { useNiko } from '../context/NikoContext'
 const DENVER = [39.7392, -104.9903]
 const filterChips = ['All parks', 'Pals nearby', 'Off-leash', 'Not muddy', 'Open now']
 
+// ── Weather helpers ──────────────────────────────────────────────────────────
+
+const weatherCache = {}
+
+function getWeatherInfo(code) {
+  if (code === 0)                      return { label: 'Sunny',        icon: '☀️',  type: 'sunny' }
+  if (code === 1)                      return { label: 'Mostly sunny', icon: '🌤️', type: 'sunny' }
+  if (code === 2)                      return { label: 'Partly cloudy',icon: '⛅',  type: 'cloudy' }
+  if (code === 3)                      return { label: 'Overcast',     icon: '☁️',  type: 'overcast' }
+  if (code >= 45 && code <= 48)        return { label: 'Foggy',        icon: '🌫️', type: 'overcast' }
+  if (code >= 51 && code <= 55)        return { label: 'Drizzle',      icon: '🌦️', type: 'rain' }
+  if (code >= 61 && code <= 65)        return { label: 'Rainy',        icon: '🌧️', type: 'rain' }
+  if (code >= 71 && code <= 77)        return { label: 'Snowy',        icon: '❄️',  type: 'snow' }
+  if (code >= 80 && code <= 82)        return { label: 'Showers',      icon: '🌦️', type: 'rain' }
+  if (code >= 85 && code <= 86)        return { label: 'Snow showers', icon: '🌨️', type: 'snow' }
+  if (code >= 95 && code <= 99)        return { label: 'Thunderstorm', icon: '⛈️', type: 'rain' }
+  return { label: 'Cloudy', icon: '☁️', type: 'overcast' }
+}
+
+function getWindLabel(mph) {
+  if (mph < 8)  return 'Calm'
+  if (mph < 13) return 'Light breeze'
+  if (mph < 19) return 'Gentle breeze'
+  if (mph < 25) return 'Moderate breeze'
+  if (mph < 32) return 'Fresh breeze'
+  if (mph < 39) return 'Strong breeze'
+  return 'Windy'
+}
+
+function getWeatherStyle(temp, type) {
+  const isPerfect = temp >= 55 && temp <= 75 && (type === 'sunny' || type === 'cloudy')
+  if (isPerfect)                       return { bg: 'bg-green-50', text: 'text-green-800', border: 'border-green-200', perfect: true }
+  if (type === 'snow' || temp < 35)    return { bg: 'bg-blue-50',  text: 'text-blue-700',  border: 'border-blue-200',  perfect: false }
+  if (type === 'rain')                 return { bg: 'bg-sky-50',   text: 'text-sky-700',   border: 'border-sky-200',   perfect: false }
+  if (type === 'sunny' || temp > 75)   return { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', perfect: false }
+  return { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-200', perfect: false }
+}
+
+function useWeather(park) {
+  const [weather, setWeather] = useState(() => weatherCache[park?.id] ?? null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!park?.lat || !park?.lng) return
+    if (weatherCache[park.id]) {
+      setWeather(weatherCache[park.id])
+      return
+    }
+    setLoading(true)
+    setWeather(null)
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${park.lat}&longitude=${park.lng}&current=temperature_2m,weathercode,windspeed_10m&temperature_unit=fahrenheit&windspeed_unit=mph&forecast_days=1`
+    fetch(url)
+      .then(r => r.json())
+      .then(({ current: c }) => {
+        const result = { temp: Math.round(c.temperature_2m), code: c.weathercode, wind: Math.round(c.windspeed_10m) }
+        weatherCache[park.id] = result
+        setWeather(result)
+      })
+      .catch(() => setWeather(null))
+      .finally(() => setLoading(false))
+  }, [park?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { weather, loading }
+}
+
+function WeatherStrip({ park }) {
+  const { weather, loading } = useWeather(park)
+
+  if (loading) {
+    return (
+      <div className="mt-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-100 flex items-center gap-2">
+        <div className="w-3 h-3 rounded-full bg-gray-200 animate-pulse" />
+        <span className="text-xs text-gray-400">Fetching weather…</span>
+      </div>
+    )
+  }
+  if (!weather) return null
+
+  const info   = getWeatherInfo(weather.code)
+  const wind   = getWindLabel(weather.wind)
+  const style  = getWeatherStyle(weather.temp, info.type)
+  const cold   = weather.temp < 35 || info.type === 'snow'
+
+  return (
+    <div className={`mt-2 px-3 py-2 rounded-xl border ${style.bg} ${style.border} flex items-center justify-between gap-2`}>
+      <div className={`flex items-center gap-1 text-sm font-semibold ${style.text} flex-wrap`}>
+        <span className="text-base leading-none">{cold ? '❄️' : info.icon}</span>
+        <span>{weather.temp}°F</span>
+        <span className="opacity-50 font-normal text-xs">·</span>
+        <span className="text-xs font-medium">{wind}</span>
+        <span className="opacity-50 font-normal text-xs">·</span>
+        <span className="text-xs font-medium">{info.label}</span>
+      </div>
+      {style.perfect && (
+        <span className="text-[11px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">
+          ✨ Perfect park day!
+        </span>
+      )}
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 const conditionChipStyle = {
   'Sunny': 'bg-amber-50 text-amber-700 border-amber-200',
   'Partly cloudy': 'bg-sky-50 text-sky-700 border-sky-200',
@@ -323,6 +427,9 @@ export default function Map() {
               <p className="text-xs text-gray-400">dogs here</p>
             </div>
           </div>
+
+          {/* Live weather */}
+          <WeatherStrip park={currentPark} />
 
           {/* Condition chips */}
           <div className="flex flex-wrap gap-1.5 mt-3">
