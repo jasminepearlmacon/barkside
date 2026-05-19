@@ -12,6 +12,17 @@ function loadStorage() {
   } catch { return null }
 }
 
+const ZOOMIE_MILESTONES = [
+  { threshold: 100,  badge: 'zoom-zoom' },
+  { threshold: 500,  badge: 'certified-zoomer' },
+  { threshold: 1000, badge: 'zoomie-legend' },
+]
+
+const STREAK_MILESTONES = [
+  { threshold: 5,  badge: 'bone-hunter' },
+  { threshold: 10, badge: 'bone-legend' },
+]
+
 export function AppProvider({ children }) {
   // bark counts: { [dogIdOrPostId]: { count: number, barked: boolean } }
   const [barkState, setBarkState] = useState(() => {
@@ -34,18 +45,33 @@ export function AppProvider({ children }) {
   // dog profile photos: { [dogId]: dataUrl }
   const [dogPhotos, setDogPhotosRaw] = useState(() => loadStorage()?.dogPhotos ?? {})
 
-  // user-created feed posts: [{ id, type, dogId, photoUrl, caption, parkId, parkName, vibe, conditions, createdAt }]
+  // user-created feed posts
   const [feedPosts, setFeedPosts] = useState(() => loadStorage()?.feedPosts ?? [])
 
-  // stories: [{ id, dogId, photoUrl, caption, parkName, type, createdAt }] — 24h TTL
+  // stories — 24h TTL
   const [stories, setStories] = useState(() => {
     const saved = loadStorage()?.stories ?? []
     const cutoff = Date.now() - 24 * 60 * 60 * 1000
     return saved.filter(s => new Date(s.createdAt).getTime() > cutoff)
   })
 
-  // viewedStories: Set<storyId> — session only, not persisted
+  // viewedStories: Set<storyId> — session only
   const [viewedStories, setViewedStories] = useState(() => new Set())
+
+  // zoomieState: { [dogId]: number } — lifetime zoomie counts
+  const [zoomieState, setZoomieState] = useState(() => loadStorage()?.zoomieState ?? {})
+
+  // boneStreaks: { [dogId]: { current: number, best: number, lastDate: string } }
+  const [boneStreaks, setBoneStreaks] = useState(() => loadStorage()?.boneStreaks ?? {})
+
+  // holidayBadgesEarned: { [dogId]: string[] } — list of badge keys earned this lifetime
+  const [holidayBadgesEarned, setHolidayBadgesEarned] = useState(() => loadStorage()?.holidayBadgesEarned ?? {})
+
+  // moodStatuses: { [dogId]: string }
+  const [moodStatuses, setMoodStatusesRaw] = useState(() => loadStorage()?.moodStatuses ?? {})
+
+  // profileCustomizations: { [dogId]: { theme: string, accentColor: string, profileEmoji: string } }
+  const [profileCustomizations, setProfileCustomizationsRaw] = useState(() => loadStorage()?.profileCustomizations ?? {})
 
   const persist = useCallback((patch) => {
     try {
@@ -132,6 +158,74 @@ export function AppProvider({ children }) {
     })
   }, [])
 
+  // Add a zoomie for a dog, returns any newly unlocked badge key or null
+  const addZoomie = useCallback((dogId) => {
+    let newBadge = null
+    setZoomieState(prev => {
+      const current = (prev[dogId] ?? 0) + 1
+      const next = { ...prev, [dogId]: current }
+      persist({ zoomieState: next })
+      // Check milestones — find the highest threshold just crossed
+      for (const { threshold, badge } of ZOOMIE_MILESTONES) {
+        if (current === threshold) {
+          newBadge = badge
+          break
+        }
+      }
+      return next
+    })
+    return newBadge
+  }, [persist])
+
+  // Update bone streak for a dog (call on successful bone claim)
+  const updateBoneStreak = useCallback((dogId) => {
+    let newBadge = null
+    setBoneStreaks(prev => {
+      const today = new Date().toISOString().slice(0, 10)
+      const existing = prev[dogId] ?? { current: 0, best: 0, lastDate: null }
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
+      const current = existing.lastDate === yesterday ? existing.current + 1 : 1
+      const best = Math.max(current, existing.best)
+      const next = { ...prev, [dogId]: { current, best, lastDate: today } }
+      persist({ boneStreaks: next })
+      for (const { threshold, badge } of STREAK_MILESTONES) {
+        if (current === threshold) {
+          newBadge = badge
+          break
+        }
+      }
+      return next
+    })
+    return newBadge
+  }, [persist])
+
+  // Earn a holiday badge for a dog (idempotent per badge key)
+  const earnHolidayBadge = useCallback((dogId, badge) => {
+    setHolidayBadgesEarned(prev => {
+      const existing = prev[dogId] ?? []
+      if (existing.includes(badge)) return prev
+      const next = { ...prev, [dogId]: [...existing, badge] }
+      persist({ holidayBadgesEarned: next })
+      return next
+    })
+  }, [persist])
+
+  const setMoodStatus = useCallback((dogId, status) => {
+    setMoodStatusesRaw(prev => {
+      const next = { ...prev, [dogId]: status }
+      persist({ moodStatuses: next })
+      return next
+    })
+  }, [persist])
+
+  const setProfileCustomization = useCallback((dogId, patch) => {
+    setProfileCustomizationsRaw(prev => {
+      const next = { ...prev, [dogId]: { ...(prev[dogId] ?? {}), ...patch } }
+      persist({ profileCustomizations: next })
+      return next
+    })
+  }, [persist])
+
   return (
     <AppContext.Provider value={{
       barkState,
@@ -150,6 +244,16 @@ export function AppProvider({ children }) {
       addStory,
       viewedStories,
       markStoryViewed,
+      zoomieState,
+      addZoomie,
+      boneStreaks,
+      updateBoneStreak,
+      holidayBadgesEarned,
+      earnHolidayBadge,
+      moodStatuses,
+      setMoodStatus,
+      profileCustomizations,
+      setProfileCustomization,
     }}>
       {children}
     </AppContext.Provider>

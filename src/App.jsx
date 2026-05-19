@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { NikoProvider } from './context/NikoContext'
 import { AppProvider } from './context/AppContext'
+import { SeasonProvider } from './context/SeasonContext'
 import BottomNav from './components/BottomNav'
 import Home from './screens/Home'
 import Map from './screens/Map'
@@ -50,6 +51,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <SeasonProvider>
       <NikoProvider>
         <AppProvider>
           <div className="min-h-screen bg-gray-200 flex justify-center">
@@ -58,6 +60,7 @@ export default function App() {
           {splashMounted && <Splash visible={splashVisible} />}
         </AppProvider>
       </NikoProvider>
+      </SeasonProvider>
     </BrowserRouter>
   )
 }

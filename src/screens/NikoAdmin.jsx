@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNiko, getScheduleStatus, getAutoBoneParkId } from '../context/NikoContext'
 import { parks, vibeConfig } from '../data/sample'
+import { useSeason } from '../context/SeasonContext'
+import { themeConfig, isDoubleBoneTuesday, isGoldenBoneDay } from '../utils/season'
 
 const vibes = ['Full zoomies', 'Chill mode', 'Super social', 'Tired pup']
 const conditionOptions = ['Dry & sunny', 'A bit muddy', 'Busy today', 'Nice & quiet', 'Off-leash', 'On-leash']
@@ -46,7 +48,8 @@ function StatusBadge({ nikoLive }) {
 }
 
 export default function NikoAdmin() {
-  const { nikoLive, mode, setMode, manualStatus, setManualStatus, boneParkId, manualBoneParkId, setBonePark, clearBoneOverride } = useNiko()
+  const { nikoLive, mode, setMode, manualStatus, setManualStatus, boneParkId, manualBoneParkId, setBonePark, clearBoneOverride, isGoldenBone, isDoubleBone } = useNiko()
+  const { activeThemeKey, themeOverride, setThemeOverride, clearThemeOverride } = useSeason()
   const sched = getScheduleStatus()
   const hour = new Date().getHours()
   const autoBoneParkId = getAutoBoneParkId()
@@ -59,6 +62,10 @@ export default function NikoAdmin() {
 
   const [draft, setDraft] = useState({ ...manualStatus })
   const [saved, setSaved] = useState(false)
+
+  const today = new Date()
+  const isActuallyTuesday = isDoubleBoneTuesday(today)
+  const isActuallyFirstSaturday = isGoldenBoneDay(today)
 
   const toggleCondition = (c) =>
     setDraft(prev => ({
@@ -307,6 +314,55 @@ export default function NikoAdmin() {
                   <p className="text-xs text-gray-500">{park.distance}</p>
                 </div>
                 {boneParkId === park.id && <span className="text-amber-400 text-sm">✓</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Season Override */}
+        <div>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">🎄 Season Override</p>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 mb-3">
+            <div className="flex items-center gap-3 mb-1">
+              <span className="text-2xl">{themeConfig[activeThemeKey]?.emoji ?? '🐾'}</span>
+              <div>
+                <p className="text-sm font-bold text-purple-400">{themeConfig[activeThemeKey]?.name ?? 'Default'}</p>
+                <p className="text-xs text-gray-500">
+                  {themeOverride ? 'Manual override active' : 'Auto (based on today\'s date)'}
+                </p>
+              </div>
+              {themeOverride && (
+                <button
+                  onClick={clearThemeOverride}
+                  className="ml-auto text-xs font-semibold text-gray-400 hover:text-red-400 transition-colors"
+                >
+                  Reset to auto
+                </button>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-gray-500">
+              {isActuallyTuesday && <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-semibold">🦴🦴 Double Bone Tuesday active</span>}
+              {isActuallyFirstSaturday && <span className="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 font-semibold">🏅 Golden Bone Saturday active</span>}
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 mb-2">Force a seasonal theme</p>
+          <div className="flex flex-col gap-2">
+            {Object.entries(themeConfig).map(([key, t]) => (
+              <button
+                key={key}
+                onClick={() => key === activeThemeKey && themeOverride ? clearThemeOverride() : setThemeOverride(key)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl border-2 text-left transition-all ${
+                  activeThemeKey === key
+                    ? 'bg-purple-500/20 border-purple-500 text-white'
+                    : 'bg-gray-800 border-gray-700 text-gray-300'
+                }`}
+              >
+                <span className="text-xl">{t.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold leading-tight">{t.name}</p>
+                  <p className="text-xs text-gray-500">{t.boneName} · {t.decorations ?? 'No decorations'}</p>
+                </div>
+                {activeThemeKey === key && <span className="text-purple-400 text-sm">✓</span>}
               </button>
             ))}
           </div>

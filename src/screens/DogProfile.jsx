@@ -5,6 +5,7 @@ import BarkButton from '../components/BarkButton'
 import LostDogModal from '../components/LostDogModal'
 import { ChevronLeftIcon, MessageIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, milestoneTypes } from '../data/sample'
+import { profileThemes, accentColors } from '../utils/season'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 
@@ -13,11 +14,24 @@ const TODAY_MD = (() => {
   return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 })()
 
+const MOOD_PRESETS = [
+  'currently dreaming about squirrels 🐿️',
+  'plotting world domination 🌍',
+  'professionally napping 😴',
+  'zoomies incoming in T-minus 10 seconds 🌀',
+  'in my villain era 😈',
+  'waiting for the park gates to open 🌳',
+  'obsessed with this tennis ball 🎾',
+  'protecting the whole park 🛡️',
+  'searching for the perfect sniff 👃',
+  'living my best life 🐾',
+]
+
 export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { nikoLive } = useNiko()
-  const { lostDogs, setDogPhoto } = useApp()
+  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization } = useApp()
   const photoInputRef = useRef(null)
 
   const allDogs = [nikoLive, ...followedDogs, myDog]
@@ -25,6 +39,9 @@ export default function DogProfile() {
 
   const [following, setFollowing] = useState(id !== myDog.id)
   const [showLostModal, setShowLostModal] = useState(false)
+  const [showCustomize, setShowCustomize] = useState(false)
+  const [moodInput, setMoodInput] = useState('')
+  const [editingMood, setEditingMood] = useState(false)
 
   const handlePhotoFile = (e) => {
     const file = e.target.files?.[0]
@@ -66,6 +83,31 @@ export default function DogProfile() {
   const isBirthday = dog.birthday === TODAY_MD
   const isGotchaDay = dog.gotchaDay === TODAY_MD
 
+  // Dynamic data from context
+  const zoomieCount = zoomieState[dog.id] ?? 0
+  const streak = boneStreaks[dog.id] ?? { current: 0, best: 0 }
+  const earnedHolidayBadges = holidayBadgesEarned[dog.id] ?? []
+  const currentMood = moodStatuses[dog.id] ?? dog.moodStatus ?? null
+  const customization = profileCustomizations[dog.id] ?? {}
+  const profileEmoji = customization.profileEmoji ?? null
+  const accentColor = customization.accentColor ?? '#1D9E75'
+  const profileThemeKey = customization.theme ?? 'classic'
+  const profileTheme = profileThemes[profileThemeKey] ?? profileThemes.classic
+
+  // All milestones: from dog data + earned holiday badges + zoomie badges + streak badges
+  const allMilestoneKeys = [
+    ...(dog.milestones ?? []),
+    ...earnedHolidayBadges,
+  ]
+
+  const handleSaveMood = () => {
+    if (moodInput.trim()) {
+      setMoodStatus(dog.id, moodInput.trim())
+    }
+    setEditingMood(false)
+    setMoodInput('')
+  }
+
   return (
     <div className="pb-4">
       {/* Header */}
@@ -73,7 +115,7 @@ export default function DogProfile() {
         <button onClick={() => navigate(-1)} className="p-1 -ml-1 rounded-full hover:bg-gray-100 transition-colors">
           <ChevronLeftIcon className="w-5 h-5 text-gray-700" />
         </button>
-        <span className="font-bold text-gray-900">{dog.name}</span>
+        <span className="font-bold text-gray-900">{dog.name}{profileEmoji ? ` ${profileEmoji}` : ''}</span>
         {isLost && (
           <span className="ml-auto flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 text-red-600 text-xs font-bold border border-red-200">
             🚨 Lost
@@ -81,8 +123,8 @@ export default function DogProfile() {
         )}
       </div>
 
-      {/* Hero */}
-      <div className="bg-white pb-4">
+      {/* Hero with profile theme background */}
+      <div className="pb-4" style={profileTheme.style}>
         <div className="flex flex-col items-center pt-6 pb-2 px-4">
           <div className="relative">
             <DogAvatar dog={dog} size="xl" showStatus />
@@ -95,7 +137,8 @@ export default function DogProfile() {
               <>
                 <button
                   onClick={() => photoInputRef.current?.click()}
-                  className="absolute bottom-0 right-0 w-8 h-8 bg-[#1D9E75] rounded-full border-2 border-white flex items-center justify-center shadow-md active:scale-90 transition-transform"
+                  className="absolute bottom-0 right-0 w-8 h-8 rounded-full border-2 border-white flex items-center justify-center shadow-md active:scale-90 transition-transform"
+                  style={{ background: accentColor }}
                   title="Change profile photo"
                 >
                   <span className="text-sm">📷</span>
@@ -113,6 +156,7 @@ export default function DogProfile() {
 
           <div className="flex items-center gap-2 mt-3">
             <h1 className="text-2xl font-black text-gray-900">{dog.name}</h1>
+            {profileEmoji && <span className="text-xl">{profileEmoji}</span>}
             {dog.isMascot && <span className="text-xl">⭐</span>}
             {isSenior && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500 border border-gray-200">
@@ -125,6 +169,45 @@ export default function DogProfile() {
           </p>
           {joinedLabel && (
             <p className="text-xs text-gray-400 mt-1">{joinedLabel}{dog.isMascot ? ' · Barkside\'s founding pup' : ''}</p>
+          )}
+
+          {/* Mood status */}
+          {currentMood && !editingMood && (
+            <div className="mt-2 flex items-center gap-2">
+              <p className="text-xs text-purple-500 italic">{dog.name} is... {currentMood}</p>
+              {isMe && (
+                <button onClick={() => { setMoodInput(currentMood); setEditingMood(true) }} className="text-[10px] text-gray-400 hover:text-gray-600">✏️</button>
+              )}
+            </div>
+          )}
+          {isMe && !currentMood && !editingMood && (
+            <button onClick={() => setEditingMood(true)} className="mt-2 text-xs text-purple-400 italic hover:text-purple-600">
+              + Set a mood status...
+            </button>
+          )}
+          {isMe && editingMood && (
+            <div className="mt-2 w-full">
+              <div className="flex gap-2 mb-2">
+                <input
+                  autoFocus
+                  value={moodInput}
+                  onChange={e => setMoodInput(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleSaveMood()}
+                  placeholder="currently dreaming about squirrels..."
+                  className="flex-1 text-xs border border-purple-200 rounded-full px-3 py-1.5 outline-none focus:border-purple-400"
+                />
+                <button onClick={handleSaveMood} className="px-3 py-1 bg-purple-500 text-white text-xs rounded-full font-bold">Save</button>
+                <button onClick={() => setEditingMood(false)} className="px-3 py-1 bg-gray-100 text-gray-500 text-xs rounded-full">Cancel</button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {MOOD_PRESETS.map(preset => (
+                  <button key={preset} onClick={() => { setMoodStatus(dog.id, preset); setEditingMood(false) }}
+                    className="text-[10px] px-2 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-600 hover:bg-purple-100">
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Birthday banner */}
@@ -162,12 +245,13 @@ export default function DogProfile() {
 
           {/* Checked-in banner */}
           {dog.status === 'checked-in' && (
-            <div className="mt-3 w-full px-4 py-2.5 bg-[#e8f7f2] rounded-2xl border border-[#c3e9da] flex items-center gap-2">
+            <div className="mt-3 w-full px-4 py-2.5 rounded-2xl border flex items-center gap-2"
+              style={{ background: `${accentColor}15`, borderColor: `${accentColor}40` }}>
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-[#156844]">At {dog.park}</p>
+                <p className="text-sm font-bold" style={{ color: accentColor }}>At {dog.park}</p>
                 {vibe && (
-                  <p className="text-xs text-[#1D9E75] mt-0.5">
+                  <p className="text-xs mt-0.5" style={{ color: accentColor }}>
                     {vibe.emoji} {dog.vibe} · {dog.checkinTime}
                   </p>
                 )}
@@ -190,9 +274,10 @@ export default function DogProfile() {
                 onClick={() => setFollowing(f => !f)}
                 className={`flex-1 py-2.5 rounded-2xl font-bold text-sm transition-all active:scale-95 border-2 ${
                   following
-                    ? 'bg-white text-[#1D9E75] border-[#1D9E75]'
-                    : 'bg-[#1D9E75] text-white border-[#1D9E75]'
+                    ? 'bg-white border-[#1D9E75] text-[#1D9E75]'
+                    : 'text-white border-[#1D9E75]'
                 }`}
+                style={!following ? { background: accentColor, borderColor: accentColor } : {}}
               >
                 {following ? '✓ Following' : '+ Follow'}
               </button>
@@ -200,6 +285,54 @@ export default function DogProfile() {
                 <MessageIcon className="w-4 h-4" />
                 Message
               </button>
+            </div>
+          )}
+
+          {/* Customize profile button (my dog only) */}
+          {isMe && (
+            <button
+              onClick={() => setShowCustomize(c => !c)}
+              className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-purple-200 text-purple-600 bg-purple-50 active:scale-95 transition-all"
+            >
+              🎨 Customize Profile
+            </button>
+          )}
+
+          {/* Profile customization panel */}
+          {isMe && showCustomize && (
+            <div className="mt-3 w-full bg-white rounded-2xl border border-purple-100 p-4 shadow-sm">
+              {/* Profile emoji */}
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Emoji</p>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {['🐾', '⭐', '🏅', '🦴', '🌀', '💛', '🔥', '👑', '🎯', '💎'].map(e => (
+                  <button key={e} onClick={() => setProfileCustomization(dog.id, { profileEmoji: profileEmoji === e ? null : e })}
+                    className={`text-xl p-2 rounded-xl border-2 transition-all ${customization.profileEmoji === e ? 'border-purple-400 bg-purple-50' : 'border-gray-100'}`}>
+                    {e}
+                  </button>
+                ))}
+              </div>
+
+              {/* Accent color */}
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Accent Color</p>
+              <div className="flex gap-2 flex-wrap mb-4">
+                {accentColors.map(c => (
+                  <button key={c.value} onClick={() => setProfileCustomization(dog.id, { accentColor: c.value })}
+                    className={`w-8 h-8 rounded-full border-4 transition-all ${customization.accentColor === c.value ? 'border-gray-800 scale-110' : 'border-white'}`}
+                    style={{ background: c.value }}
+                    title={c.name} />
+                ))}
+              </div>
+
+              {/* Background theme */}
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Background</p>
+              <div className="grid grid-cols-5 gap-2">
+                {Object.entries(profileThemes).map(([key, t]) => (
+                  <button key={key} onClick={() => setProfileCustomization(dog.id, { theme: key })}
+                    className={`h-10 rounded-xl border-2 transition-all ${customization.theme === key ? 'border-purple-400 scale-105' : 'border-gray-200'}`}
+                    style={t.style || { background: t.bg }}
+                    title={t.name} />
+                ))}
+              </div>
             </div>
           )}
 
@@ -217,7 +350,7 @@ export default function DogProfile() {
         </div>
 
         {/* Stats row */}
-        <div className="mx-4 mt-4 bg-gray-50 rounded-2xl py-4 px-2">
+        <div className="mx-4 mt-4 bg-white/70 backdrop-blur rounded-2xl py-4 px-2 border border-white/50">
           <div className="flex divide-x divide-gray-200">
             <div className="flex-1 flex flex-col items-center gap-0.5">
               <span className="text-xl font-black text-gray-900">{dog.stats.visits}</span>
@@ -228,10 +361,27 @@ export default function DogProfile() {
               <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Followers</span>
             </div>
             <div className="flex-1 flex flex-col items-center gap-0.5">
-              <span className="text-xl font-black text-gray-900">{dog.stats.palMatches}</span>
-              <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Pal matches</span>
+              <span className="text-xl font-black text-gray-900">{zoomieCount > 0 ? zoomieCount : dog.stats.palMatches}</span>
+              <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">
+                {zoomieCount > 0 ? '🌀 Zoomies' : 'Pal matches'}
+              </span>
             </div>
           </div>
+          {/* Bone streak */}
+          {streak.current > 0 && (
+            <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-center gap-3">
+              <div className="flex flex-col items-center">
+                <span className="text-lg font-black text-amber-600">🦴 {streak.current}</span>
+                <span className="text-[10px] text-gray-500">Day streak</span>
+              </div>
+              {streak.best > 0 && (
+                <div className="flex flex-col items-center">
+                  <span className="text-lg font-black text-gray-700">{streak.best}</span>
+                  <span className="text-[10px] text-gray-500">Best streak</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -242,20 +392,28 @@ export default function DogProfile() {
           <MessageIcon className="w-5 h-5" />
           <span>{dog.comments ?? 0}</span>
         </button>
+        {zoomieCount > 0 && (
+          <span className="ml-auto text-xs text-purple-500 font-semibold">🌀 {zoomieCount} lifetime zoomies</span>
+        )}
       </div>
 
-      {/* Milestones */}
-      {dog.milestones && dog.milestones.length > 0 && (
+      {/* Milestones — core badges */}
+      {allMilestoneKeys.length > 0 && (
         <div className="bg-white mt-3 px-4 py-4">
           <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Milestones</h3>
           <div className="flex flex-wrap gap-2">
-            {dog.milestones.map(key => {
+            {allMilestoneKeys.map((key, idx) => {
               const m = milestoneTypes[key]
               if (!m) return null
+              const isHoliday = earnedHolidayBadges.includes(key)
               return (
                 <span
-                  key={key}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#e8f7f2] text-[#156844] border border-[#c3e9da]"
+                  key={`${key}-${idx}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                    isHoliday
+                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      : 'bg-[#e8f7f2] text-[#156844] border-[#c3e9da]'
+                  }`}
                 >
                   <span>{m.emoji}</span> {m.label}
                 </span>

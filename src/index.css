@@ -45,6 +45,38 @@ body {
   50%       { opacity: 1;   transform: scale(1.15); }
 }
 
+/* ── Seasonal decoration animations ─────────────────────────────────────── */
+@keyframes season-fall {
+  0%   { transform: translateY(-2rem) rotate(0deg); opacity: 0.7; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+}
+
+@keyframes season-bat {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(-5deg); }
+  25%       { transform: translateX(18px) translateY(-10px) rotate(8deg); }
+  50%       { transform: translateX(35px) translateY(5px) rotate(-8deg); }
+  75%       { transform: translateX(18px) translateY(15px) rotate(5deg); }
+}
+
+@keyframes season-rise {
+  0%   { transform: translateY(0) scale(1); opacity: 0.6; }
+  100% { transform: translateY(-110vh) scale(0.5); opacity: 0; }
+}
+
+@keyframes season-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50%       { opacity: 0.8; transform: scale(1.2); }
+}
+
+@keyframes golden-sparkle {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 4px #fbbf24); }
+  50%       { filter: brightness(1.4) drop-shadow(0 0 12px #f59e0b); }
+}
+
+.animate-golden-sparkle {
+  animation: golden-sparkle 1.8s ease-in-out infinite;
+}
+
 @layer utilities {
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);

@@ -3,8 +3,9 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import PhotoPicker from '../components/PhotoPicker'
 import { ChevronLeftIcon, CheckIcon, MapPinIcon } from '../components/Icons'
-import { parks, followedDogs, myDog, vibeConfig } from '../data/sample'
+import { parks, followedDogs, myDog, vibeConfig, milestoneTypes } from '../data/sample'
 import { useApp } from '../context/AppContext'
+import { getHolidayBadgeForToday } from '../utils/season'
 
 const vibes = ['Full zoomies', 'Chill mode', 'Super social', 'Tired pup']
 const conditionOptions = ['Dry & sunny', 'A bit muddy', 'Busy today', 'Nice & quiet']
@@ -84,7 +85,7 @@ function VibeCard({ vibe, selected, onSelect }) {
 export default function CheckIn() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { addFeedPost, addStory } = useApp()
+  const { addFeedPost, addStory, earnHolidayBadge } = useApp()
   const preSelectedParkId = location.state?.parkId
 
   const [step, setStep] = useState(0)
@@ -96,6 +97,7 @@ export default function CheckIn() {
   const [photoUrl, setPhotoUrl] = useState(null)
   const [checkedIn, setCheckedIn] = useState(false)
   const [addToStory, setAddToStory] = useState(true)
+  const [earnedBadge, setEarnedBadge] = useState(null)
 
   const toggleCondition = (c) =>
     setSelectedConditions(prev => prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c])
@@ -105,6 +107,12 @@ export default function CheckIn() {
     : []
 
   const handleCheckIn = () => {
+    // Auto-award holiday badge if today is a holiday
+    const holidayBadge = getHolidayBadgeForToday()
+    if (holidayBadge) {
+      earnHolidayBadge(myDog.id, holidayBadge)
+      setEarnedBadge(holidayBadge)
+    }
     // Create a feed post for this check-in
     addFeedPost({
       id: `checkin-${Date.now()}`,
@@ -165,6 +173,17 @@ export default function CheckIn() {
 
           {photoUrl && (
             <p className="mt-2 text-xs text-[#1D9E75] font-semibold">📸 Photo shared to BarkSpace</p>
+          )}
+
+          {/* Holiday badge earned! */}
+          {earnedBadge && milestoneTypes[earnedBadge] && (
+            <div className="mt-3 px-4 py-3 bg-amber-50 rounded-2xl border border-amber-200 w-full flex items-center gap-3">
+              <span className="text-2xl">{milestoneTypes[earnedBadge].emoji}</span>
+              <div className="flex-1">
+                <p className="text-sm font-black text-amber-800">Badge earned! {milestoneTypes[earnedBadge].label}</p>
+                <p className="text-xs text-amber-600 mt-0.5">{milestoneTypes[earnedBadge].desc}</p>
+              </div>
+            </div>
           )}
 
           <div className="mt-6 px-4 py-3 bg-white rounded-2xl border border-gray-100 w-full shadow-sm">

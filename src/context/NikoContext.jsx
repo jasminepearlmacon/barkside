@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback } from 'react'
 import { nikoBase, parks } from '../data/sample'
+import { isGoldenBoneDay, isDoubleBoneTuesday } from '../utils/season'
 
 const STORAGE_KEY = 'barkside_niko_admin'
 
@@ -60,6 +61,11 @@ function getDayOfYear() {
 
 export function getAutoBoneParkId() {
   return parks[getDayOfYear() % parks.length].id
+}
+
+export function getAutoSecondBoneParkId() {
+  const offset = Math.floor(parks.length / 2)
+  return parks[(getDayOfYear() + offset) % parks.length].id
 }
 
 const NikoContext = createContext(null)
@@ -123,6 +129,9 @@ export function NikoProvider({ children }) {
   const liveStatus = mode === 'manual' ? manualStatus : getScheduleStatus()
   const nikoLive = { ...nikoBase, ...liveStatus }
   const boneParkId = manualBoneParkId ?? getAutoBoneParkId()
+  const isGoldenBone = isGoldenBoneDay()
+  const isDoubleBone = isDoubleBoneTuesday()
+  const secondBoneParkId = isDoubleBone ? getAutoSecondBoneParkId() : null
 
   return (
     <NikoContext.Provider value={{
@@ -136,6 +145,9 @@ export function NikoProvider({ children }) {
       manualBoneParkId,
       setBonePark,
       clearBoneOverride,
+      isGoldenBone,
+      isDoubleBone,
+      secondBoneParkId,
     }}>
       {children}
     </NikoContext.Provider>

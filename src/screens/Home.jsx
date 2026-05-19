@@ -4,11 +4,14 @@ import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
 import ComposePostSheet from '../components/ComposePostSheet'
 import StoryViewer from '../components/StoryViewer'
+import SeasonDecorations from '../components/SeasonDecorations'
 import nikoLogo from '../niko-logo.png'
 import { BellIcon, MessageIcon, PlusIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, parks, milestoneTypes, getDailyHint, firstSniffEvents } from '../data/sample'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
+import { useSeason } from '../context/SeasonContext'
+import { isFireworksDay } from '../utils/season'
 
 function StoryRing({ hasStory, isCheckedIn, viewed, children }) {
   if (!hasStory && !isCheckedIn) return <>{children}</>
@@ -51,7 +54,30 @@ function VibePill({ vibe }) {
   )
 }
 
-// ── Check-in card — clean white with left accent bar ──────────────────────────
+// ── Zoomie button ─────────────────────────────────────────────────────────────
+function ZoomieButton({ dogId }) {
+  const { zoomieState, addZoomie } = useApp()
+  const [bouncing, setBouncing] = useState(false)
+  const count = zoomieState[dogId] ?? 0
+
+  const handleZoomie = () => {
+    addZoomie(dogId)
+    setBouncing(true)
+    setTimeout(() => setBouncing(false), 350)
+  }
+
+  return (
+    <button
+      onClick={handleZoomie}
+      className="flex items-center gap-1 text-sm font-medium text-purple-400 hover:text-purple-500 transition-colors"
+    >
+      <span className={bouncing ? 'animate-woof-pop' : ''}>🌀</span>
+      <span className="text-xs">{count > 0 ? count : 'Zoomies!'}</span>
+    </button>
+  )
+}
+
+// ── Check-in card ─────────────────────────────────────────────────────────────
 function CheckinCard({ dog, sortTime }) {
   const navigate = useNavigate()
   const isActive = dog.status === 'checked-in'
@@ -83,6 +109,9 @@ function CheckinCard({ dog, sortTime }) {
                 <span className="text-[11px] text-gray-400 flex-shrink-0">{timeAgo(sortTime)}</span>
               </div>
               <p className="text-[11px] text-gray-400 mt-0.5">{dog.breed} · {dog.age}yr</p>
+              {dog.moodStatus && (
+                <p className="text-[11px] text-purple-400 italic mt-0.5">{dog.name} is... {dog.moodStatus}</p>
+              )}
               {isActive ? (
                 <p className="text-xs text-[#1D9E75] font-semibold mt-1">📍 {dog.park}</p>
               ) : (
@@ -105,6 +134,7 @@ function CheckinCard({ dog, sortTime }) {
             <MessageIcon className="w-4 h-4" />
             <span className="text-xs">{dog.comments ?? 0}</span>
           </button>
+          <ZoomieButton dogId={dog.id} />
           {isActive && (
             <button
               onClick={() => navigate('/checkin', { state: { parkId: dog.parkId } })}
@@ -119,20 +149,26 @@ function CheckinCard({ dog, sortTime }) {
   )
 }
 
-// ── Bone of the Day — rich amber announcement card ────────────────────────────
-function BoneAnnounceCard({ bonePark, nikoLive }) {
+// ── Bone of the Day — standard amber card ─────────────────────────────────────
+function BoneAnnounceCard({ bonePark, nikoLive, theme }) {
+  const boneName = theme.boneName ?? 'Bone of the Day'
+  const boneEmoji = theme.boneEmoji ?? '🦴'
+  const gradient = theme.gradientBone ?? 'linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%)'
+  const hint = getDailyHint(bonePark)
+  const hintText = theme.hintPrefix ? `${theme.hintPrefix} "${hint}"` : hint ? `"${hint}"` : null
+
   return (
     <div className="rounded-2xl overflow-hidden shadow-sm">
-      <div style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%)' }} className="px-4 pt-4 pb-5">
+      <div style={{ background: gradient }} className="px-4 pt-4 pb-5">
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-[10px] font-black text-amber-900/60 uppercase tracking-widest">🦴 Bone of the Day</span>
-          <span className="ml-auto text-[11px] text-amber-900/50">This morning</span>
+          <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">{boneEmoji} {boneName}</span>
+          <span className="ml-auto text-[11px] text-white/50">This morning</span>
         </div>
-        <p className="text-amber-950/60 text-xs font-bold uppercase tracking-wide mb-1">Today's bone is buried at</p>
+        <p className="text-white/70 text-xs font-bold uppercase tracking-wide mb-1">Today's {boneName.toLowerCase()} is buried at</p>
         <p className="text-white font-black text-2xl leading-tight drop-shadow">{bonePark.name}</p>
-        <p className="text-amber-100/80 text-sm mt-1.5">First pup to check in wins it 🐾</p>
-        {getDailyHint(bonePark) && (
-          <p className="text-amber-900/60 text-xs mt-2 leading-snug italic">"{getDailyHint(bonePark)}"</p>
+        <p className="text-white/80 text-sm mt-1.5">First pup to check in wins it 🐾</p>
+        {hintText && (
+          <p className="text-white/60 text-xs mt-2 leading-snug italic">{hintText}</p>
         )}
       </div>
       <div className="bg-white px-4 py-3 flex items-center gap-3 border-b border-amber-100">
@@ -148,7 +184,7 @@ function BoneAnnounceCard({ bonePark, nikoLive }) {
         <Link
           to="/map"
           className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-white active:scale-95 transition-all"
-          style={{ background: '#d97706' }}
+          style={{ background: theme.accentColor ?? '#d97706' }}
         >
           🗺 Map
         </Link>
@@ -159,6 +195,113 @@ function BoneAnnounceCard({ bonePark, nikoLive }) {
           <MessageIcon className="w-4 h-4" />
           <span className="text-xs">24</span>
         </button>
+      </div>
+    </div>
+  )
+}
+
+// ── Golden Bone — extra special sparkle card ──────────────────────────────────
+function GoldenBoneCard({ bonePark, nikoLive }) {
+  return (
+    <div className="rounded-2xl overflow-hidden shadow-lg">
+      <div style={{ background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 30%, #d97706 60%, #92400e 100%)' }} className="px-4 pt-4 pb-5 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.25) 0%, transparent 60%)' }} />
+        <div className="flex items-center gap-2 mb-3">
+          <span className="text-[10px] font-black text-amber-900/70 uppercase tracking-widest">🏅 Golden Bone — First Saturday!</span>
+        </div>
+        <div className="animate-golden-sparkle inline-block mb-2 text-4xl">🏅</div>
+        <p className="text-amber-950/60 text-xs font-bold uppercase tracking-wide mb-1">This month's Golden Bone is at</p>
+        <p className="text-white font-black text-2xl leading-tight drop-shadow">{bonePark.name}</p>
+        <p className="text-amber-100 text-sm mt-1.5 font-semibold">First pup wins the rare Golden Nose 🏅 badge!</p>
+        <div className="mt-3 flex items-center gap-2 bg-amber-900/20 rounded-xl px-3 py-2">
+          <span className="text-amber-200 text-xs font-bold">✨ Ultra-rare · Shown forever on your profile</span>
+        </div>
+        {getDailyHint(bonePark) && (
+          <p className="text-amber-900/60 text-xs mt-2 leading-snug italic">"{getDailyHint(bonePark)}"</p>
+        )}
+      </div>
+      <div className="bg-white px-4 py-3 flex items-center gap-3 border-b border-amber-100">
+        <Link to="/dog/niko" className="flex-shrink-0">
+          <DogAvatar dog={nikoLive} size="sm" showStatus />
+        </Link>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-gray-700">
+            <Link to="/dog/niko" className="font-bold hover:text-amber-600">Niko</Link>
+            {' '}buried something GOLDEN today 🏅
+          </p>
+        </div>
+        <Link to="/map" className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-amber-500 active:scale-95 transition-all">
+          🗺 Map
+        </Link>
+      </div>
+      <div className="bg-white px-4 pb-3 pt-2.5 flex items-center gap-3">
+        <BarkButton dogId="niko" baseCount={nikoLive.barks ?? 0} />
+        <button className="flex items-center gap-1 text-sm font-medium text-gray-400">
+          <MessageIcon className="w-4 h-4" />
+          <span className="text-xs">24</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ── Double Bone Tuesday second bone card ──────────────────────────────────────
+function SecondBoneCard({ bonePark, nikoLive }) {
+  return (
+    <div className="rounded-2xl overflow-hidden shadow-sm">
+      <div style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #92400e 100%)' }} className="px-4 pt-4 pb-5">
+        <div className="flex items-center gap-2 mb-3">
+          <span className="text-[10px] font-black text-amber-900/60 uppercase tracking-widest">🦴🦴 Double Bone Tuesday — Bone #2</span>
+        </div>
+        <p className="text-amber-950/60 text-xs font-bold uppercase tracking-wide mb-1">Second bone buried at</p>
+        <p className="text-white font-black text-2xl leading-tight drop-shadow">{bonePark.name}</p>
+        <p className="text-amber-100/80 text-sm mt-1.5">Different winner — different park! 🐾</p>
+        {getDailyHint(bonePark) && (
+          <p className="text-amber-900/60 text-xs mt-2 leading-snug italic">"{getDailyHint(bonePark)}"</p>
+        )}
+      </div>
+      <div className="bg-white px-4 py-3 flex items-center gap-3 border-b border-amber-100">
+        <Link to="/dog/niko" className="flex-shrink-0">
+          <DogAvatar dog={nikoLive} size="sm" showStatus />
+        </Link>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-gray-700">
+            <Link to="/dog/niko" className="font-bold hover:text-amber-600">Niko</Link>
+            {' '}It's Double Bone Tuesday! Two parks, two winners 🦴🦴
+          </p>
+        </div>
+        <Link to="/map" className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-white bg-amber-600 active:scale-95 transition-all">
+          🗺 Map
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+// ── Fireworks Safety post ─────────────────────────────────────────────────────
+function FireworksSafetyCard() {
+  const isJuly4 = TODAY_MD === '07-04'
+  const title = isJuly4 ? '🎆 July 4th Fireworks Safety' : '🎆 New Year\'s Eve Fireworks Safety'
+  return (
+    <div className="rounded-2xl overflow-hidden shadow-sm">
+      <div style={{ background: 'linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 50%, #172554 100%)' }} className="px-4 pt-4 pb-5">
+        <p className="text-[10px] font-black text-blue-300/70 uppercase tracking-widest mb-2">🐾 Barkside Safety Alert</p>
+        <p className="text-white font-black text-lg leading-tight">{title}</p>
+        <p className="text-blue-200 text-xs mt-2">Keep your pup safe and calm tonight:</p>
+        <div className="mt-3 flex flex-col gap-1.5">
+          {[
+            '🎵 Play white noise or calming music',
+            '👕 Try a Thundershirt or snug wrap',
+            '🏡 Create a safe cozy space indoors',
+            '🧊 Frozen treats help with anxiety',
+            '🆔 Make sure ID tags are current',
+          ].map(tip => (
+            <p key={tip} className="text-blue-100 text-xs leading-relaxed">{tip}</p>
+          ))}
+        </div>
+      </div>
+      <div className="bg-white px-4 py-3">
+        <p className="text-xs text-gray-500 text-center">Wishing all Barkside pups a calm & safe night 🐾</p>
       </div>
     </div>
   )
@@ -189,7 +332,7 @@ function BoneFoundCard({ winner, bonePark, sortTime }) {
   )
 }
 
-// ── Pack Mode — full-green alert card ────────────────────────────────────────
+// ── Pack Mode card ────────────────────────────────────────────────────────────
 function PackCard({ packDogs, park }) {
   const navigate = useNavigate()
   return (
@@ -235,7 +378,7 @@ function PackCard({ packDogs, park }) {
   )
 }
 
-// ── Birthday — festive gradient hero card ─────────────────────────────────────
+// ── Birthday card ─────────────────────────────────────────────────────────────
 function BirthdayCard({ dog, sortTime }) {
   return (
     <div className="rounded-2xl overflow-hidden shadow-sm">
@@ -271,7 +414,7 @@ function BirthdayCard({ dog, sortTime }) {
   )
 }
 
-// ── Gotcha Day — warm purple hero card ────────────────────────────────────────
+// ── Gotcha Day card ───────────────────────────────────────────────────────────
 function GotchaCard({ dog, sortTime }) {
   const adoptionYear = dog.joinedAt ? new Date(dog.joinedAt).getFullYear() : null
   const years = adoptionYear ? (TODAY.getFullYear() - adoptionYear) : null
@@ -305,7 +448,7 @@ function GotchaCard({ dog, sortTime }) {
   )
 }
 
-// ── Milestone — teal achievement card ────────────────────────────────────────
+// ── Milestone card ────────────────────────────────────────────────────────────
 function MilestoneCard({ dog, milestoneKey, sortTime }) {
   const milestone = milestoneTypes[milestoneKey]
   if (!milestone) return null
@@ -339,7 +482,7 @@ function MilestoneCard({ dog, milestoneKey, sortTime }) {
   )
 }
 
-// ── First Sniff — sky card ────────────────────────────────────────────────────
+// ── First Sniff card ──────────────────────────────────────────────────────────
 function FirstSniffCard({ dog1, dog2, park, sortTime }) {
   return (
     <div className="rounded-2xl overflow-hidden shadow-sm">
@@ -368,7 +511,7 @@ function FirstSniffCard({ dog1, dog2, park, sortTime }) {
   )
 }
 
-// ── User photo / check-in post card ──────────────────────────────────────────
+// ── User post card ────────────────────────────────────────────────────────────
 function UserPostCard({ post }) {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -418,7 +561,6 @@ function UserPostCard({ post }) {
   )
 }
 
-// ── Parse relative time string → ms ago ──────────────────────────────────────
 function parseRelativeMs(str) {
   str = str ?? ''
   const m = str.match(/(\d+)\s*min/)
@@ -430,8 +572,9 @@ function parseRelativeMs(str) {
 
 export default function Home() {
   const navigate = useNavigate()
-  const { nikoLive, boneParkId } = useNiko()
+  const { nikoLive, boneParkId, isGoldenBone, isDoubleBone, secondBoneParkId } = useNiko()
   const { boneWon, feedPosts, stories, viewedStories } = useApp()
+  const { theme, activeThemeKey } = useSeason()
   const [showCompose, setShowCompose] = useState(false)
   const [viewerStories, setViewerStories] = useState([])
   const [viewerOpen, setViewerOpen] = useState(false)
@@ -443,8 +586,8 @@ export default function Home() {
   const palParks = [...new Set(checkedIn.map(d => d.park))]
 
   const bonePark = parks.find(p => p.id === boneParkId)
+  const secondBonePark = secondBoneParkId ? parks.find(p => p.id === secondBoneParkId) : null
 
-  // Pack Mode
   const parkPalCounts = {}
   for (const dog of checkedIn) {
     if (dog.parkId) parkPalCounts[dog.parkId] = (parkPalCounts[dog.parkId] ?? 0) + 1
@@ -459,7 +602,6 @@ export default function Home() {
 
   const boneWinner = boneWon ? allPals.find(d => d.id === boneWon.winnerId) : null
 
-  // Stories map
   const allDogs = [nikoLive, ...followedDogs, myDog]
   const cutoff24h = Date.now() - 24 * 60 * 60 * 1000
   const dogStoriesMap = {}
@@ -479,7 +621,7 @@ export default function Home() {
         dogId: 'niko',
         dog: nikoLive,
         photoUrl: null,
-        caption: `🦴 Just buried today's bone at ${bonePark.name}! First pup to check in wins it. Who's got the nose? 🐾`,
+        caption: `${theme.boneEmoji} Just buried today's ${theme.boneName.toLowerCase()} at ${bonePark.name}! First pup to check in wins it. Who's got the nose? 🐾`,
         parkName: bonePark.name,
         type: 'bone',
         createdAt: today7am.toISOString(),
@@ -498,7 +640,6 @@ export default function Home() {
     }
   }
 
-  // ── Build unified chronological feed ─────────────────────────────────────
   const now = Date.now()
   const dayStart = new Date(); dayStart.setHours(6, 0, 0, 0)
   const bone7am = new Date(); bone7am.setHours(7, 0, 0, 0)
@@ -527,7 +668,19 @@ export default function Home() {
   }
 
   if (bonePark) {
-    feedItems.push({ type: 'bone-announce', id: 'bone-announce', sortTime: bone7am.getTime() })
+    // Golden bone takes priority over normal bone announce
+    if (isGoldenBone) {
+      feedItems.push({ type: 'golden-bone', id: 'golden-bone', sortTime: bone7am.getTime() + 1000 })
+    } else {
+      feedItems.push({ type: 'bone-announce', id: 'bone-announce', sortTime: bone7am.getTime() })
+    }
+    if (isDoubleBone && secondBonePark) {
+      feedItems.push({ type: 'second-bone', id: 'second-bone', sortTime: bone7am.getTime() - 1000 })
+    }
+  }
+
+  if (isFireworksDay()) {
+    feedItems.push({ type: 'fireworks-safety', id: 'fireworks-safety', sortTime: dayStart.getTime() + 2000 })
   }
 
   for (const dog of birthdayDogs) {
@@ -560,17 +713,26 @@ export default function Home() {
 
   feedItems.sort((a, b) => b.sortTime - a.sortTime)
 
+  const isChristmas = activeThemeKey === 'christmas'
+  const accentColor = theme.accentColor ?? '#1D9E75'
+  const headerBg = isChristmas ? 'bg-red-900' : 'bg-white'
+  const headerText = isChristmas ? 'text-white' : 'text-gray-900'
+
   return (
-    <div className="pb-2">
+    <div className="pb-2 relative">
+      <SeasonDecorations />
+
       {/* Top bar */}
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+      <div className={`sticky top-0 z-10 border-b border-gray-100 px-4 py-3 flex items-center justify-between ${headerBg}`}>
         <div className="flex items-center gap-2">
           <img src={nikoLogo} alt="Barkside" className="w-8 h-8 object-contain" />
-          <span className="text-lg font-black text-gray-900 tracking-tight">Barkside</span>
+          <span className={`text-lg font-black tracking-tight ${headerText}`}>
+            {isChristmas ? '🎄 Barkside' : 'Barkside'}
+          </span>
         </div>
         <div className="flex items-center gap-3">
           <button className="relative p-1">
-            <BellIcon className="w-5 h-5 text-gray-600" />
+            <BellIcon className={`w-5 h-5 ${isChristmas ? 'text-red-200' : 'text-gray-600'}`} />
             <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full" />
           </button>
           <Link to="/me">
@@ -579,6 +741,13 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Seasonal banner */}
+      {theme.bannerText && (
+        <div className={`px-4 py-2.5 flex items-center gap-2 ${theme.bannerBg ?? 'bg-gray-900'}`}>
+          <p className={`text-xs font-semibold ${theme.bannerText2 ?? 'text-white'} flex-1`}>{theme.bannerText}</p>
+        </div>
+      )}
+
       {/* Stories row */}
       <div className="bg-white border-b border-gray-100 px-4 py-3">
         <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
@@ -586,10 +755,11 @@ export default function Home() {
             onClick={() => navigate('/checkin')}
             className="flex flex-col items-center gap-1.5 flex-shrink-0"
           >
-            <div className="w-14 h-14 rounded-full border-2 border-dashed border-[#1D9E75] flex items-center justify-center bg-[#f0faf5]">
-              <PlusIcon className="w-5 h-5 text-[#1D9E75]" />
+            <div className="w-14 h-14 rounded-full border-2 border-dashed flex items-center justify-center"
+              style={{ borderColor: accentColor, background: `${accentColor}15` }}>
+              <PlusIcon className="w-5 h-5" style={{ color: accentColor }} />
             </div>
-            <span className="text-[10px] text-[#1D9E75] font-semibold">Check in</span>
+            <span className="text-[10px] font-semibold" style={{ color: accentColor }}>Check in</span>
           </button>
           <button
             onClick={() => setShowCompose(true)}
@@ -628,17 +798,18 @@ export default function Home() {
 
       {/* Pal alert banner */}
       {checkedIn.length > 0 && (
-        <div className="mx-4 mt-4 px-4 py-3 rounded-2xl bg-[#e8f7f2] border border-[#c3e9da] flex items-center gap-2">
+        <div className="mx-4 mt-4 px-4 py-3 rounded-2xl border flex items-center gap-2"
+          style={{ background: `${accentColor}15`, borderColor: `${accentColor}40` }}>
           <span className="text-lg">🐾</span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[#156844]">
+            <p className="text-sm font-semibold" style={{ color: accentColor }}>
               {checkedIn.slice(0, 2).map(d => d.name).join(' & ')}
               {checkedIn.length > 2 ? ` +${checkedIn.length - 2} more` : ''}{' '}
               {checkedIn.length === 1 ? 'is' : 'are'} out!
             </p>
-            <p className="text-xs text-[#1D9E75] mt-0.5">{palParks.join(' · ')}</p>
+            <p className="text-xs mt-0.5" style={{ color: accentColor }}>{palParks.join(' · ')}</p>
           </div>
-          <button onClick={() => navigate('/map')} className="text-xs font-semibold text-[#1D9E75] flex-shrink-0">
+          <button onClick={() => navigate('/map')} className="text-xs font-semibold flex-shrink-0" style={{ color: accentColor }}>
             View →
           </button>
         </div>
@@ -660,7 +831,13 @@ export default function Home() {
             case 'user-post':
               return <UserPostCard key={item.id} post={item.post} />
             case 'bone-announce':
-              return <BoneAnnounceCard key={item.id} bonePark={bonePark} nikoLive={nikoLive} />
+              return <BoneAnnounceCard key={item.id} bonePark={bonePark} nikoLive={nikoLive} theme={theme} />
+            case 'golden-bone':
+              return <GoldenBoneCard key={item.id} bonePark={bonePark} nikoLive={nikoLive} />
+            case 'second-bone':
+              return <SecondBoneCard key={item.id} bonePark={secondBonePark} nikoLive={nikoLive} />
+            case 'fireworks-safety':
+              return <FireworksSafetyCard key={item.id} />
             case 'birthday':
               return <BirthdayCard key={item.id} dog={item.dog} sortTime={item.sortTime} />
             case 'gotcha':

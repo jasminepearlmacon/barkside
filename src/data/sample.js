@@ -1,8 +1,28 @@
 export const milestoneTypes = {
-  'first-visit':  { label: 'First Park Visit',   emoji: '🐾', desc: 'Visited their first dog park' },
-  'best-friend':  { label: 'First Best Friend',   emoji: '💛', desc: 'Made their first park bestie' },
-  '100-visits':   { label: '100 Park Visits',     emoji: '🏆', desc: 'Hit the century mark' },
-  'bone-digger':  { label: 'Bone Digger',         emoji: '🦴', desc: 'First to claim the Bone of the Day' },
+  // ── Core ─────────────────────────────────────────────────────────────────
+  'first-visit':       { label: 'First Park Visit',    emoji: '🐾',   desc: 'Visited their first dog park' },
+  'best-friend':       { label: 'First Best Friend',   emoji: '💛',   desc: 'Made their first park bestie' },
+  '100-visits':        { label: '100 Park Visits',     emoji: '🏆',   desc: 'Hit the century mark' },
+  'bone-digger':       { label: 'Bone Digger',         emoji: '🦴',   desc: 'First to claim the Bone of the Day' },
+  // ── Golden Bone ──────────────────────────────────────────────────────────
+  'golden-nose':       { label: 'Golden Nose',         emoji: '🏅',   desc: 'First to claim the Golden Bone of the Month' },
+  // ── Bone Streak ──────────────────────────────────────────────────────────
+  'bone-hunter':       { label: 'Bone Hunter',         emoji: '🦴🔥', desc: '5-day bone finding streak' },
+  'bone-legend':       { label: 'Bone Legend',         emoji: '💀',   desc: '10-day bone finding streak' },
+  // ── Zoomie Counter ───────────────────────────────────────────────────────
+  'zoom-zoom':         { label: 'Zoom Zoom',           emoji: '🌀',   desc: '100 lifetime zoomies' },
+  'certified-zoomer':  { label: 'Certified Zoomer',    emoji: '🌀🌀', desc: '500 lifetime zoomies' },
+  'zoomie-legend':     { label: 'Zoomie Legend',       emoji: '🌀👑', desc: '1000 lifetime zoomies' },
+  // ── Holiday Check-in Badges ───────────────────────────────────────────────
+  'halloween':         { label: 'Spooky Pup',          emoji: '🎃',   desc: 'Checked in on Halloween' },
+  'thanksgiving':      { label: 'Thankful Pup',        emoji: '🦃',   desc: 'Checked in on Thanksgiving' },
+  'christmas':         { label: 'Christmas Pup',       emoji: '🎄',   desc: 'Checked in on Christmas Day' },
+  'new-years':         { label: "New Year's Pup",      emoji: '🎆',   desc: "Checked in on New Year's Day" },
+  'new-years-eve':     { label: "NYE Pup",             emoji: '🥂',   desc: "Checked in on New Year's Eve" },
+  'valentines':        { label: 'Valentine Pup',       emoji: '💝',   desc: "Checked in on Valentine's Day" },
+  'fourth-of-july':    { label: 'Brave Pup',           emoji: '🎆',   desc: 'Checked in on the Fourth of July' },
+  'st-patricks':       { label: 'Lucky Pup',           emoji: '🍀',   desc: "Checked in on St Patrick's Day" },
+  'easter':            { label: 'Easter Pup',          emoji: '🐣',   desc: 'Checked in on Easter Sunday' },
 }
 
 export const nikoBase = {
@@ -60,6 +80,7 @@ export const myDog = {
   ownerContact: { name: 'Jamie', phone: '720-555-0199' },
   barks: 0,
   comments: 0,
+  moodStatus: 'currently dreaming about squirrels 🐿️',
   stats: { visits: 0, followers: 0, palMatches: 0 },
   milestones: [],
   personality: [
@@ -86,6 +107,7 @@ export const followedDogs = [
     conditions: ['Off-leash', 'Sunny'],
     checkinTime: '22 min ago',
     color: '#d97706',
+    moodStatus: 'obsessed with this tennis ball 🎾',
     barks: 8,
     comments: 3,
     birthday: '08-04',
@@ -115,6 +137,7 @@ export const followedDogs = [
     conditions: ['Off-leash'],
     checkinTime: '40 min ago',
     color: '#374151',
+    moodStatus: 'protecting the whole park 🛡️',
     barks: 6,
     comments: 2,
     birthday: '11-12',
@@ -394,7 +417,7 @@ export const parks = [
     lat: 39.7243, lng: -105.0168,
     distance: '3.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 6, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "The greatest show in Denver has four legs and a wagging tail 🦴 come find the bone under the big top!",
       "Step right up! 🦴 The most spectacular bone in Denver is waiting on the west side!",
@@ -408,7 +431,7 @@ export const parks = [
     lat: 39.7709, lng: -105.0341,
     distance: '3.8 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 9, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Berkeley vibes only today 🦴 the bone is somewhere very vintage, very cool, very unbothered...",
       "I went full hipster today 🦴 the bone is at a park that was cool before it was cool...",
@@ -422,7 +445,7 @@ export const parks = [
     lat: 39.7537, lng: -105.0013,
     distance: '1.2 mi',
     open: true, condition: 'Dry', weather: 'Partly cloudy', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 11, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "All aboard the bone express! 🦴 This train's last stop is RiNo and the ticket is a check-in!",
       "The artists of RiNo have been painting murals 🦴 but I painted the ground with something better...",
@@ -436,7 +459,7 @@ export const parks = [
     lat: 39.7007, lng: -104.9718,
     distance: '2.8 mi',
     open: true, condition: 'Slightly muddy', weather: 'Overcast', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 7, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I heard the ducks at Wash Park are terrible at keeping secrets 🦴 maybe they'll give you a hint...",
       "Somewhere between the joggers and the paddle boats 🦴 a bone waits patiently...",
@@ -450,7 +473,7 @@ export const parks = [
     lat: 39.7534, lng: -104.8796,
     distance: '5.9 mi',
     open: true, condition: 'Sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 8, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Hidden in the heart of the new Denver 🦴 where the families roam and the sprinklers run free...",
       "New Denver energy today 🦴 the bone is somewhere very planned, very green, very Central Park!",
@@ -464,7 +487,7 @@ export const parks = [
     lat: 39.7328, lng: -104.8965,
     distance: '4.8 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 5, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Former air force base, current bone base 🦴 Lowry has a new mission today!",
       "They used to fly planes here 🦴 today I flew in and buried something special!",
@@ -478,7 +501,7 @@ export const parks = [
     lat: 39.7401, lng: -104.9591,
     distance: '2.3 mi',
     open: true, condition: 'Dry', weather: 'Partly cloudy', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 4, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "City Park vibes without the crowds 🦴 Carla Madison is Denver's best kept secret today!",
       "Right in the middle of it all 🦴 the bone is hiding in one of Denver's most underrated spots!",
@@ -492,7 +515,7 @@ export const parks = [
     lat: 39.7895, lng: -104.9960,
     distance: '5.1 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 2, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Following the river today 🦴 the bone is somewhere the water flows and the dogs roam free!",
       "I went northwest today 🦴 the Greenway has a surprise waiting on the sandy terrain!",
@@ -506,7 +529,7 @@ export const parks = [
     lat: 39.6469, lng: -104.8783,
     distance: '8.9 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Busy today', leash: 'Off-leash',
-    dogCount: 18, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Ask not what the dog park can do for you 🦴 ask where I buried the bone!",
       "Presidential energy today 🦴 the bone is at a park with a very distinguished name!",
@@ -520,7 +543,7 @@ export const parks = [
     lat: 39.6481, lng: -104.8778,
     distance: '9.0 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 7, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went upscale today 🦴 the bone is at Denver's fanciest dog park — dress code: muddy paws!",
       "Shopping, dining, and a buried bone 🦴 Belleview Station has everything today!",
@@ -534,7 +557,7 @@ export const parks = [
     lat: 39.6897, lng: -105.0179,
     distance: '3.8 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 5, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Peaceful and shady today 🦴 Sanderson Gulch is Denver's most serene treasure hunt!",
       "I went south Denver today 🦴 the gulch has a bone and good vibes!",
@@ -549,7 +572,7 @@ export const parks = [
     lat: 39.8176, lng: -104.7298,
     distance: '14.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 4, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Way out east today 🦴 Green Valley Ranch has wide open skies and one buried surprise!",
       "The east side has secrets 🦴 Green Valley Ranch is calling all nose detectives!",
@@ -563,7 +586,7 @@ export const parks = [
     lat: 39.7834, lng: -104.7860,
     distance: '11.3 mi',
     open: true, condition: 'Dry', weather: 'Sunny', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 3, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Close to the lake, close to the bone 🦴 Parkfield is today's hidden treasure!",
       "Northeast Denver represent! 🦴 Parkfield doesn't get enough love — today it gets a bone!",
@@ -577,7 +600,7 @@ export const parks = [
     lat: 39.8211, lng: -104.7341,
     distance: '14.5 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 6, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "The name says it all 🦴 Willow Bark Park has a bone and the best name in Denver!",
       "Separate areas for every pup 🦴 and one buried bone for whoever finds it first!",
@@ -592,7 +615,7 @@ export const parks = [
     lat: 39.7712, lng: -105.1849,
     distance: '13.4 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 8, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went to Golden today 🦴 the bone is hiding in the shadow of North Table Mountain!",
       "Rocky Mountain views AND a buried bone 🦴 Tony Grampsas is worth every mile!",
@@ -607,7 +630,7 @@ export const parks = [
     lat: 39.6857, lng: -105.1012,
     distance: '8.3 mi',
     open: true, condition: 'Breezy', weather: 'Overcast', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 4, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Gone fishing... just kidding, I buried a bone instead 🦴 somewhere the geese won't find it!",
       "Lakewood lake day! 🦴 The bone is hiding somewhere the ducks are very suspicious about...",
@@ -621,7 +644,7 @@ export const parks = [
     lat: 39.7044, lng: -105.0857,
     distance: '7.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 10, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Lakewood is calling 🦴 and it smells suspiciously like a freshly buried bone...",
       "I did some shopping at Belmar 🦴 and left something behind... go find it!",
@@ -635,7 +658,7 @@ export const parks = [
     lat: 39.6940, lng: -105.1537,
     distance: '10.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 5, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Red Rocks views AND a buried bone 🦴 Forsberg Park is the most scenic treasure hunt in Denver!",
       "I climbed Green Mountain and buried something at the bottom 🦴 worth the drive for those views!",
@@ -650,7 +673,7 @@ export const parks = [
     lat: 39.6158, lng: -105.0841,
     distance: '9.6 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Busy today', leash: 'Off-leash',
-    dogCount: 16, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Way out south today 🦴 but trust me, the journey is worth it. Littleton never disappoints!",
       "Clement Park is criminally underrated 🦴 and so is today's bone location!",
@@ -664,7 +687,7 @@ export const parks = [
     lat: 39.5517, lng: -105.0678,
     distance: '15.4 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 12, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     passRequired: true,
     hints: [
       "69 acres of off-leash heaven 🦴 and somewhere in there I buried the most epic bone in Denver!",
@@ -680,7 +703,7 @@ export const parks = [
     lat: 39.8049, lng: -105.0773,
     distance: '9.6 mi',
     open: true, condition: 'Dry', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 7, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Following the creek today 🦴 the water knows where the bone is buried. Do you?",
       "Arvada has a secret today 🦴 and it's buried somewhere along Ralston Creek!",
@@ -694,7 +717,7 @@ export const parks = [
     lat: 39.8125, lng: -105.1729,
     distance: '12.4 mi',
     open: true, condition: 'Sunny & breezy', weather: 'Sunny', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 3, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Gone off the trail today 🦴 Van Bibber has secrets and one of them is mine!",
       "I went full wilderness mode 🦴 Van Bibber is one of Arvada's best kept secrets today!",
@@ -708,7 +731,7 @@ export const parks = [
     lat: 39.8283, lng: -105.1470,
     distance: '12.7 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 9, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     badge: '10+ acres with agility equipment!',
     hints: [
       "10 acres of pure freedom 🦴 West Arvada has agility AND a buried bone today!",
@@ -724,7 +747,7 @@ export const parks = [
     lat: 39.8723, lng: -105.0813,
     distance: '14.7 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 13, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     badge: "420 acres — Denver's largest!",
     hints: [
       "420 acres is a lot of ground to cover 🦴 good luck finding this one — I went all out today!",
@@ -739,7 +762,7 @@ export const parks = [
     lat: 39.8833, lng: -105.1040,
     distance: '16.0 mi',
     open: true, condition: 'Windy', weather: 'Partly cloudy', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 4, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Big lake energy today 🦴 I buried it somewhere with a view. Worth every mile!",
       "Standley Lake at sunrise is unmatched 🦴 and so is the bone I left there this morning!",
@@ -754,7 +777,7 @@ export const parks = [
     lat: 39.5661, lng: -104.8789,
     distance: '14.5 mi',
     open: true, condition: 'Dry', weather: 'Partly cloudy', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 8, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went full suburban explorer today 🦴 the bone is hiding somewhere with very nice HOA landscaping!",
       "Highlands Ranch is so clean and organized 🦴 except for the bone I buried. That one's messy.",
@@ -768,7 +791,7 @@ export const parks = [
     lat: 39.5578, lng: -104.9009,
     distance: '15.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Very busy', leash: 'Off-leash',
-    dogCount: 22, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Civic duty: find the bone 🦴 I left it at Highlands Ranch's most community-spirited park!",
       "Very official. Very green. Very buried. 🦴 Civic Green has a bone with your name on it!",
@@ -782,7 +805,7 @@ export const parks = [
     lat: 39.5410, lng: -104.9040,
     distance: '16.1 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 7, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "The name is Digger's 🦴 I feel like they were expecting me today!",
       "A park literally named for digging 🦴 the bone was an obvious choice today!",
@@ -796,7 +819,7 @@ export const parks = [
     lat: 39.5630, lng: -104.8810,
     distance: '14.6 mi',
     open: true, condition: 'Sandy & dry', weather: 'Sunny', crowd: 'Busy today', leash: 'Off-leash',
-    dogCount: 11, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Time to run, Rover! 🦴 Redstone has a bone and today it belongs to the fastest pup!",
       "Sandy terrain, covered tables, and one buried bone 🦴 Rover's Run is ready!",
@@ -811,7 +834,7 @@ export const parks = [
     lat: 39.6200, lng: -104.8934,
     distance: '11.4 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 11, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went fancy today 🦴 Greenwood Village has the most well-dressed dogs AND a buried bone!",
       "Tech corridor treasure hunt 🦴 the bone is hiding somewhere very DTC, very polished!",
@@ -825,7 +848,7 @@ export const parks = [
     lat: 39.6027, lng: -104.9923,
     distance: '11.9 mi',
     open: true, condition: 'Sunny', weather: 'Sunny', crowd: 'Busy today', leash: 'Off-leash',
-    dogCount: 14, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went deep south today 🦴 Cherry Knolls is Centennial's best kept secret!",
       "Knoll life chose me 🦴 and so did burying today's bone at Cherry Knolls!",
@@ -840,7 +863,7 @@ export const parks = [
     lat: 39.7006, lng: -104.8123,
     distance: '9.8 mi',
     open: true, condition: 'Sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 12, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Aurora adventure today 🦴 Del Mar has a bone and a whole lot of open space!",
       "I went east today 🦴 Del Mar is Aurora's finest and so is today's bone!",
@@ -854,7 +877,7 @@ export const parks = [
     lat: 39.6859, lng: -104.8106,
     distance: '10.0 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 6, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Aurora's secret garden 🦴 Granby Park has a bone hiding in its green corners!",
       "I went full east Denver today 🦴 Granby Park doesn't get enough credit. Neither does this bone.",
@@ -868,7 +891,7 @@ export const parks = [
     lat: 39.6455, lng: -104.8760,
     distance: '9.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 5, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Right next door to Cherry Creek State Park 🦴 the free version has a bone today!",
       "The smart dog's choice 🦴 why pay for Cherry Creek when Kennedy has a free bone today!",
@@ -882,7 +905,7 @@ export const parks = [
     lat: 39.6421, lng: -104.7743,
     distance: '16.3 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 8, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Aurora's crown jewel 🦴 Grandview has 5 acres AND a buried bone today!",
       "Grand views, grand bone 🦴 Quincy Reservoir is the backdrop for today's treasure!",
@@ -896,7 +919,7 @@ export const parks = [
     lat: 39.7065, lng: -104.7978,
     distance: '9.8 mi',
     open: true, condition: 'Dry', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 5, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "200 years of history, one freshly buried bone 🦴 Aurora's Bicentennial is today's spot!",
       "Historic park, very fresh bone 🦴 Bicentennial is Aurora's best kept secret today!",
@@ -910,7 +933,7 @@ export const parks = [
     lat: 39.6127, lng: -104.7631,
     distance: '18.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 6, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went all the way to Copperleaf today 🦴 southeast Aurora has the most beautiful community park and one buried bone!",
       "Copper colored leaves, golden bone 🦴 Copperleaf is Aurora's most underrated gem today!",
@@ -925,7 +948,7 @@ export const parks = [
     lat: 39.6392, lng: -104.8301,
     distance: '10.5 mi',
     open: true, condition: 'Sunny', weather: 'Sunny', crowd: 'Busy today', leash: 'Off-leash',
-    dogCount: 23, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     passRequired: true,
     hints: [
       "107 fenced acres and one buried bone 🦴 Cherry Creek is calling all adventurers today!",
@@ -941,7 +964,7 @@ export const parks = [
     lat: 39.9516, lng: -104.9341,
     distance: '16.8 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 7, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went north today 🦴 Trail Winds has two fenced areas and one buried bone — which side is it on?",
       "Thornton represent! 🦴 Trail Winds is calling all nose detectives from the north metro today!",
@@ -956,7 +979,7 @@ export const parks = [
     lat: 39.8973, lng: -104.9817,
     distance: '13.1 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 4, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Northglenn has a secret today 🦴 Jaycee Park is the most underrated park in the north metro!",
       "I went full north side today 🦴 Jaycee Park has a bone and a very nice bronze statue to keep it company!",
@@ -971,7 +994,7 @@ export const parks = [
     lat: 39.9855, lng: -104.8196,
     distance: '22.4 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 10, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     badge: '💧 Swimming pond',
     hints: [
       "Swimming pond AND a buried bone?! 🦴 Happy Tails Brighton is today's jackpot destination!",
@@ -986,7 +1009,7 @@ export const parks = [
     lat: 39.9723, lng: -104.7981,
     distance: '21.6 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 5, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "Crossing my paws you find this one 🦴 Brighton's Crossing Bark is today's destination!",
       "Brighton has two great parks 🦴 and today's bone is at the one that sounds like a train crossing!",
@@ -1001,7 +1024,7 @@ export const parks = [
     lat: 39.8642, lng: -104.7923,
     distance: '17.5 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Nice & quiet', leash: 'Off-leash',
-    dogCount: 6, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I followed the creek northeast today 🦴 First Creek Henderson has a bone and beautiful open space!",
       "Henderson is calling 🦴 First Creek has wide open skies, fresh air, and one buried bone!",
@@ -1016,7 +1039,7 @@ export const parks = [
     lat: 39.9208, lng: -105.0866,
     distance: '18.3 mi',
     open: true, condition: 'Dry & sunny', weather: 'Sunny', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 9, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went full suburban commons today 🦴 Broomfield has a bone and very well-organized parking!",
       "Broomfield dogs are some of Denver's most underappreciated 🦴 today's bone is for them!",
@@ -1031,7 +1054,7 @@ export const parks = [
     lat: 40.0503, lng: -105.0472,
     distance: '27.1 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 8, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     badge: '7.9 acres!',
     hints: [
       "A park literally called the BONEYARD 🦴 I mean... obviously I buried it there today. Obviously.",
@@ -1047,7 +1070,7 @@ export const parks = [
     lat: 39.3720, lng: -104.8801,
     distance: '31.2 mi',
     open: true, condition: 'Dry & sunny', weather: 'Clear', crowd: 'Moderate', leash: 'Off-leash',
-    dogCount: 9, activeDogIds: [], hasPals: false,
+    dogCount: 0, activeDogIds: [], hasPals: false,
     hints: [
       "I went all the way to Castle Rock today 🦴 the bone is at the most epic park in the south metro!",
       "Castle Rock has an actual castle 🦴 and I buried the royal bone somewhere in its kingdom!",
