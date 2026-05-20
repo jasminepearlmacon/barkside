@@ -195,7 +195,7 @@ function makePawIcon(isBone, hasPals, isSelected, dogCount = 0, isJuly4 = false)
     font-size:${isSelected ? 14 : 12}px;line-height:1;
     filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));
     pointer-events:none;
-  ">🇺🇸</div>` : ''
+  ">🎆</div>` : ''
 
   const html = `<div style="position:relative;width:${size}px;height:${size}px;cursor:pointer;">
     <div style="

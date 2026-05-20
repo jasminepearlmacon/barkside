@@ -20,7 +20,7 @@ export const milestoneTypes = {
   'new-year-pup':         { label: "New Year Pup",             emoji: '🎆',    desc: "Checked in on New Year's Day" },
   'first-pup-of-year':    { label: 'First Pup of the Year',    emoji: '🌟🎆',  desc: "First dog to check in anywhere on January 1st — ultra rare!", rare: true },
   'last-pup-of-year':     { label: 'Last Pup of the Year',     emoji: '🥂',    desc: "Checked in on New Year's Eve" },
-  'patriot-pup':          { label: 'Patriot Pup',              emoji: '🇺🇸',   desc: 'Checked in on the Fourth of July' },
+  'patriot-pup':          { label: 'Patriot Pup',              emoji: '🎆',    desc: 'Checked in on the Fourth of July' },
   'valentines':           { label: 'Valentine Pup',            emoji: '💝',    desc: "Checked in on Valentine's Day" },
   'st-patricks':          { label: 'Lucky Pup',                emoji: '🍀',    desc: "Checked in on St Patrick's Day" },
   'easter':               { label: 'Easter Pup',               emoji: '🐣',    desc: 'Checked in on Easter Sunday' },

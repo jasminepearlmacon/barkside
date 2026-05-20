@@ -921,7 +921,7 @@ export default function Home() {
         <div className="flex items-center gap-2">
           <img src={nikoLogo} alt="Barkside" className="w-8 h-8 object-contain" />
           <span className={`text-lg font-black tracking-tight ${headerText}`}>
-            {isChristmas ? '🎄 Barkside' : isNYE ? '🥂 Barkside' : isJuly4 ? '🇺🇸 Barkside' : isNYD ? '🎆 Barkside' : 'Barkside'}
+            {isChristmas ? '🎄 Barkside' : isNYE ? '🥂 Barkside' : isNYD ? '🎆 Barkside' : 'Barkside'}
           </span>
           {nyeCountdown && (
             <span className="text-xs font-black text-yellow-300 animate-nye-shimmer ml-1">
