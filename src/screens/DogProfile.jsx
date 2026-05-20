@@ -3,9 +3,10 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
 import LostDogModal from '../components/LostDogModal'
+import BarksideWrapped from '../components/BarksideWrapped'
 import { ChevronLeftIcon, MessageIcon } from '../components/Icons'
-import { followedDogs, myDog, vibeConfig, milestoneTypes } from '../data/sample'
-import { profileThemes, accentColors } from '../utils/season'
+import { followedDogs, myDog, vibeConfig, milestoneTypes, parks } from '../data/sample'
+import { profileThemes, accentColors, getFriendshipTier } from '../utils/season'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 
@@ -31,7 +32,7 @@ export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { nikoLive } = useNiko()
-  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization } = useApp()
+  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife } = useApp()
   const photoInputRef = useRef(null)
 
   const allDogs = [nikoLive, ...followedDogs, myDog]
@@ -42,6 +43,8 @@ export default function DogProfile() {
   const [showCustomize, setShowCustomize] = useState(false)
   const [moodInput, setMoodInput] = useState('')
   const [editingMood, setEditingMood] = useState(false)
+  const [showWrapped, setShowWrapped] = useState(false)
+  const [wrappedYear, setWrappedYear] = useState(new Date().getFullYear() - 1)
 
   const handlePhotoFile = (e) => {
     const file = e.target.files?.[0]
@@ -94,11 +97,19 @@ export default function DogProfile() {
   const profileThemeKey = customization.theme ?? 'classic'
   const profileTheme = profileThemes[profileThemeKey] ?? profileThemes.classic
 
-  // All milestones: from dog data + earned holiday badges + zoomie badges + streak badges
+  // All milestones: from dog data + earned holiday badges
   const allMilestoneKeys = [
     ...(dog.milestones ?? []),
     ...earnedHolidayBadges,
   ]
+
+  // Friends for Life
+  const lifeFriends = getFriendsForLife(dog.id)
+  const allDogsList = [nikoLive, ...followedDogs, myDog]
+
+  // Show Wrapped button in December and January
+  const currentMonth = new Date().getMonth()
+  const isWrappedSeason = currentMonth === 11 || currentMonth === 0
 
   const handleSaveMood = () => {
     if (moodInput.trim()) {
@@ -485,8 +496,81 @@ export default function DogProfile() {
         </div>
       )}
 
+      {/* Friends for Life section */}
+      {lifeFriends.length > 0 && (
+        <div className="bg-white mt-3 px-4 py-4">
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Friends for Life 💛</h3>
+          <div className="flex flex-col gap-3">
+            {lifeFriends.map(({ otherId, count, firstDate, mostCommonParkId, tier }) => {
+              const friend = allDogsList.find(d => d.id === otherId)
+              if (!friend) return null
+              const bondPark = parks.find(p => p.id === mostCommonParkId)
+              const isLegendary = tier?.tier === 'legendary-bond'
+              return (
+                <Link key={otherId} to={`/dog/${otherId}`}
+                  className={`flex items-center gap-3 p-3 rounded-2xl border-2 transition-all ${
+                    isLegendary
+                      ? 'bg-yellow-50 border-yellow-300'
+                      : 'bg-amber-50/60 border-amber-200'
+                  }`}>
+                  <DogAvatar dog={friend} size="md" showStatus />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <p className="font-bold text-gray-900 text-sm">{friend.name}</p>
+                      <span className="text-base">{tier?.emoji}</span>
+                    </div>
+                    <p className="text-xs font-semibold text-amber-700">{tier?.label}</p>
+                    <p className="text-[10px] text-gray-500 mt-0.5">
+                      {count} shared park day{count !== 1 ? 's' : ''}
+                      {bondPark ? ` · bonded at ${bondPark.name}` : ''}
+                    </p>
+                    {firstDate && (
+                      <p className="text-[10px] text-gray-400">
+                        Friends since {new Date(firstDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                      </p>
+                    )}
+                  </div>
+                  {isLegendary && (
+                    <span className="text-xl animate-golden-sparkle flex-shrink-0">👑</span>
+                  )}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Barkside Wrapped */}
+      {isWrappedSeason && (
+        <div className="bg-white mt-3 px-4 py-4">
+          <div className="flex items-center gap-2 mb-3">
+            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex-1">Barkside Wrapped 🎁</h3>
+          </div>
+          <div className="flex flex-col gap-2">
+            {[new Date().getFullYear() - 1, new Date().getFullYear() - 2].map(yr => (
+              <button key={yr} onClick={() => { setWrappedYear(yr); setShowWrapped(true) }}
+                className="flex items-center gap-3 px-4 py-3 rounded-2xl border-2 border-amber-200 bg-amber-50/50 text-left active:scale-95 transition-transform">
+                <span className="text-2xl">🎁</span>
+                <div className="flex-1">
+                  <p className="font-bold text-gray-900 text-sm">{dog.name}'s {yr} Wrapped</p>
+                  <p className="text-xs text-amber-700">Your year in Barkside 🐾</p>
+                </div>
+                <span className="text-amber-400 text-sm">→</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-[10px] text-gray-400 mt-2 text-center">
+            Niko says: "It's that time of year Denver! 🎁 See how your pup's year stacked up!"
+          </p>
+        </div>
+      )}
+
       {showLostModal && (
         <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />
+      )}
+
+      {showWrapped && (
+        <BarksideWrapped dog={dog} year={wrappedYear} onClose={() => setShowWrapped(false)} />
       )}
     </div>
   )

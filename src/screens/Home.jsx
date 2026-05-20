@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
@@ -11,7 +11,7 @@ import { followedDogs, myDog, vibeConfig, parks, milestoneTypes, getDailyHint, f
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 import { useSeason } from '../context/SeasonContext'
-import { isFireworksDay } from '../utils/season'
+import { isFireworksDay, isNewYearsEveAfternoon, isNewYearsDay, isFourthOfJuly, isNewYearsEve, getFriendshipTier } from '../utils/season'
 
 function StoryRing({ hasStory, isCheckedIn, viewed, children }) {
   if (!hasStory && !isCheckedIn) return <>{children}</>
@@ -561,6 +561,77 @@ function UserPostCard({ post }) {
   )
 }
 
+// ── Friends for Life celebration card ────────────────────────────────────────
+function FriendsForLifeCard({ dog1, dog2, count, firstDate, tier }) {
+  const isLegendary = tier?.tier === 'legendary-bond'
+  const gradient = isLegendary
+    ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 40%, #8B6914 100%)'
+    : 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)'
+  return (
+    <div className="rounded-2xl overflow-hidden shadow-sm">
+      <div style={{ background: gradient }} className="px-4 pt-4 pb-5">
+        {isLegendary && (
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[10px] font-black text-amber-900/70 uppercase tracking-widest">👑 LEGENDARY BOND UNLOCKED</span>
+          </div>
+        )}
+        <div className="flex items-center justify-center gap-4 mb-3">
+          <div className="flex flex-col items-center gap-1.5">
+            <div className="rounded-full p-0.5 bg-white/30"><div className="rounded-full bg-white p-0.5"><DogAvatar dog={dog1} size="md" /></div></div>
+            <span className="text-[11px] font-black text-white">{dog1.name}</span>
+          </div>
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-3xl leading-none">{tier?.emoji ?? '💛'}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <div className="rounded-full p-0.5 bg-white/30"><div className="rounded-full bg-white p-0.5"><DogAvatar dog={dog2} size="md" /></div></div>
+            <span className="text-[11px] font-black text-white">{dog2.name}</span>
+          </div>
+        </div>
+        <p className="text-white font-black text-xl leading-tight text-center drop-shadow">
+          {tier?.label ?? 'Friends for Life'}!
+        </p>
+        <p className="text-white/80 text-sm text-center mt-1">
+          They've shared <span className="font-black">{count}</span> park days together 🐾
+        </p>
+        {firstDate && (
+          <p className="text-white/60 text-xs text-center mt-1">
+            Friends since {new Date(firstDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          </p>
+        )}
+        {isLegendary && (
+          <p className="text-amber-100 text-xs text-center mt-2 font-semibold italic">
+            "Denver has never seen a friendship like this. We are not crying. You are crying. 🐾💛"
+          </p>
+        )}
+      </div>
+      <div className="bg-white px-4 py-3 flex items-center gap-3">
+        <BarkButton dogId={`ffl-${dog1.id}-${dog2.id}`} baseCount={0} />
+        <p className="text-xs font-semibold text-amber-600 ml-1">Celebrate this friendship! 💛</p>
+      </div>
+    </div>
+  )
+}
+
+// ── Niko special seasonal post ────────────────────────────────────────────────
+function NikoSpecialPostCard({ text, gradient, label, nikoLive }) {
+  return (
+    <div className="rounded-2xl overflow-hidden shadow-sm">
+      <div style={{ background: gradient }} className="px-4 pt-4 pb-5">
+        <p className="text-[10px] font-black text-white/60 uppercase tracking-widest mb-2">⭐ Niko's Post</p>
+        <p className="text-white font-bold text-sm leading-relaxed">{text}</p>
+      </div>
+      <div className="bg-white px-4 py-3 flex items-center gap-3">
+        <Link to="/dog/niko"><DogAvatar dog={nikoLive} size="sm" showStatus /></Link>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-gray-700"><Link to="/dog/niko" className="font-bold">Niko</Link> · {label}</p>
+        </div>
+        <BarkButton dogId="niko-special" baseCount={47} />
+      </div>
+    </div>
+  )
+}
+
 function parseRelativeMs(str) {
   str = str ?? ''
   const m = str.match(/(\d+)\s*min/)
@@ -573,11 +644,29 @@ function parseRelativeMs(str) {
 export default function Home() {
   const navigate = useNavigate()
   const { nikoLive, boneParkId, isGoldenBone, isDoubleBone, secondBoneParkId } = useNiko()
-  const { boneWon, feedPosts, stories, viewedStories } = useApp()
+  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife } = useApp()
   const { theme, activeThemeKey } = useSeason()
   const [showCompose, setShowCompose] = useState(false)
   const [viewerStories, setViewerStories] = useState([])
   const [viewerOpen, setViewerOpen] = useState(false)
+  const [nyeCountdown, setNyeCountdown] = useState(null)
+
+  useEffect(() => {
+    if (!isNewYearsEveAfternoon()) return
+    function tick() {
+      const now = new Date()
+      const midnight = new Date(now.getFullYear() + 1, 0, 1)
+      const diff = midnight - now
+      if (diff <= 0) { setNyeCountdown('🎆 Happy New Year!'); return }
+      const h = Math.floor(diff / 3600000)
+      const m = Math.floor((diff % 3600000) / 60000)
+      const s = Math.floor((diff % 60000) / 1000)
+      setNyeCountdown(`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`)
+    }
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [])
 
   const allPals = [nikoLive, ...followedDogs]
   const checkedIn = allPals.filter(d => d.status === 'checked-in')
@@ -683,6 +772,32 @@ export default function Home() {
     feedItems.push({ type: 'fireworks-safety', id: 'fireworks-safety', sortTime: dayStart.getTime() + 2000 })
   }
 
+  // NYE special Niko post
+  if (isNewYearsEve()) {
+    feedItems.push({ type: 'niko-nye', id: 'niko-nye', sortTime: bone7am.getTime() - 500 })
+  }
+
+  // NY Day special Niko post
+  if (isNewYearsDay()) {
+    feedItems.push({ type: 'niko-nyd', id: 'niko-nyd', sortTime: bone7am.getTime() - 500 })
+  }
+
+  // Friends for Life celebration posts (pre-seeded demo data)
+  const allDogsMap = {}
+  for (const d of [nikoLive, ...followedDogs, myDog]) allDogsMap[d.id] = d
+  const shownFFL = new Set()
+  for (const [key, data] of Object.entries(coCheckins)) {
+    const tier = getFriendshipTier(data.count)
+    if (!tier) continue
+    const [id1, id2] = key.split('-')
+    const dog1 = allDogsMap[id1]; const dog2 = allDogsMap[id2]
+    if (!dog1 || !dog2) continue
+    const fflKey = `ffl-${key}`
+    if (shownFFL.has(fflKey)) continue
+    shownFFL.add(fflKey)
+    feedItems.push({ type: 'friends-for-life', id: fflKey, sortTime: dayStart.getTime() - 3000, dog1, dog2, count: data.count, firstDate: data.firstDate, tier })
+  }
+
   for (const dog of birthdayDogs) {
     feedItems.push({ type: 'birthday', id: `bday-${dog.id}`, sortTime: dayStart.getTime(), dog })
   }
@@ -714,9 +829,12 @@ export default function Home() {
   feedItems.sort((a, b) => b.sortTime - a.sortTime)
 
   const isChristmas = activeThemeKey === 'christmas'
+  const isNYE = activeThemeKey === 'nye'
+  const isNYD = activeThemeKey === 'new-years-day'
+  const isJuly4 = activeThemeKey === 'fourth-of-july'
   const accentColor = theme.accentColor ?? '#1D9E75'
-  const headerBg = isChristmas ? 'bg-red-900' : 'bg-white'
-  const headerText = isChristmas ? 'text-white' : 'text-gray-900'
+  const headerBg = isChristmas ? 'bg-red-900' : isNYE ? 'bg-yellow-950' : isJuly4 ? 'bg-blue-950' : 'bg-white'
+  const headerText = (isChristmas || isNYE || isJuly4) ? 'text-white' : 'text-gray-900'
 
   return (
     <div className="pb-2 relative">
@@ -727,8 +845,13 @@ export default function Home() {
         <div className="flex items-center gap-2">
           <img src={nikoLogo} alt="Barkside" className="w-8 h-8 object-contain" />
           <span className={`text-lg font-black tracking-tight ${headerText}`}>
-            {isChristmas ? '🎄 Barkside' : 'Barkside'}
+            {isChristmas ? '🎄 Barkside' : isNYE ? '🥂 Barkside' : isJuly4 ? '🇺🇸 Barkside' : isNYD ? '🎆 Barkside' : 'Barkside'}
           </span>
+          {nyeCountdown && (
+            <span className="text-xs font-black text-yellow-300 animate-nye-shimmer ml-1">
+              ⏰ {nyeCountdown}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <button className="relative p-1">
@@ -852,6 +975,18 @@ export default function Home() {
               return <CheckinCard key={item.id} dog={item.dog} sortTime={item.sortTime} />
             case 'first-sniff':
               return <FirstSniffCard key={item.id} dog1={item.dog1} dog2={item.dog2} park={item.park} sortTime={item.sortTime} />
+            case 'friends-for-life':
+              return <FriendsForLifeCard key={item.id} dog1={item.dog1} dog2={item.dog2} count={item.count} firstDate={item.firstDate} tier={item.tier} />
+            case 'niko-nye':
+              return <NikoSpecialPostCard key={item.id} nikoLive={nikoLive}
+                text={`Last bone of the year Denver! 🦴🥂 Make it count — see you on the other side! Stay safe tonight, keep your pups calm, and let's ring in the new year right. 🐾`}
+                gradient="linear-gradient(135deg, #d4af37 0%, #b8860b 50%, #78350f 100%)"
+                label="New Year's Eve 🥂" />
+            case 'niko-nyd':
+              return <NikoSpecialPostCard key={item.id} nikoLive={nikoLive}
+                text={`HAPPY NEW YEAR DENVER!! 🎆🐾 First bone of ${new Date().getFullYear()} is hidden and waiting... who's making it their resolution to find it?! Let's make this the best year yet for Denver pups. 🏔️💛`}
+                gradient="linear-gradient(135deg, #d4af37 0%, #ffd700 50%, #b8860b 100%)"
+                label={`New Year's Day ${new Date().getFullYear()} 🎆`} />
             default:
               return null
           }

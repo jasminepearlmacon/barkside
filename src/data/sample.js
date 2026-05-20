@@ -1,28 +1,38 @@
 export const milestoneTypes = {
   // ── Core ─────────────────────────────────────────────────────────────────
-  'first-visit':       { label: 'First Park Visit',    emoji: '🐾',   desc: 'Visited their first dog park' },
-  'best-friend':       { label: 'First Best Friend',   emoji: '💛',   desc: 'Made their first park bestie' },
-  '100-visits':        { label: '100 Park Visits',     emoji: '🏆',   desc: 'Hit the century mark' },
-  'bone-digger':       { label: 'Bone Digger',         emoji: '🦴',   desc: 'First to claim the Bone of the Day' },
+  'first-visit':          { label: 'First Park Visit',         emoji: '🐾',    desc: 'Visited their first dog park' },
+  'best-friend':          { label: 'First Best Friend',        emoji: '💛',    desc: 'Made their first park bestie' },
+  '100-visits':           { label: '100 Park Visits',          emoji: '🏆',    desc: 'Hit the century mark' },
+  'bone-digger':          { label: 'Bone Digger',              emoji: '🦴',    desc: 'First to claim the Bone of the Day' },
   // ── Golden Bone ──────────────────────────────────────────────────────────
-  'golden-nose':       { label: 'Golden Nose',         emoji: '🏅',   desc: 'First to claim the Golden Bone of the Month' },
+  'golden-nose':          { label: 'Golden Nose',              emoji: '🏅',    desc: 'First to claim the Golden Bone of the Month' },
   // ── Bone Streak ──────────────────────────────────────────────────────────
-  'bone-hunter':       { label: 'Bone Hunter',         emoji: '🦴🔥', desc: '5-day bone finding streak' },
-  'bone-legend':       { label: 'Bone Legend',         emoji: '💀',   desc: '10-day bone finding streak' },
+  'bone-hunter':          { label: 'Bone Hunter',              emoji: '🦴🔥',  desc: '5-day bone finding streak' },
+  'bone-legend':          { label: 'Bone Legend',              emoji: '💀',    desc: '10-day bone finding streak' },
   // ── Zoomie Counter ───────────────────────────────────────────────────────
-  'zoom-zoom':         { label: 'Zoom Zoom',           emoji: '🌀',   desc: '100 lifetime zoomies' },
-  'certified-zoomer':  { label: 'Certified Zoomer',    emoji: '🌀🌀', desc: '500 lifetime zoomies' },
-  'zoomie-legend':     { label: 'Zoomie Legend',       emoji: '🌀👑', desc: '1000 lifetime zoomies' },
+  'zoom-zoom':            { label: 'Zoom Zoom',                emoji: '🌀',    desc: '100 lifetime zoomies' },
+  'certified-zoomer':     { label: 'Certified Zoomer',         emoji: '🌀🌀',  desc: '500 lifetime zoomies' },
+  'zoomie-legend':        { label: 'Zoomie Legend',            emoji: '🌀👑',  desc: '1000 lifetime zoomies' },
   // ── Holiday Check-in Badges ───────────────────────────────────────────────
-  'halloween':         { label: 'Spooky Pup',          emoji: '🎃',   desc: 'Checked in on Halloween' },
-  'thanksgiving':      { label: 'Thankful Pup',        emoji: '🦃',   desc: 'Checked in on Thanksgiving' },
-  'christmas':         { label: 'Christmas Pup',       emoji: '🎄',   desc: 'Checked in on Christmas Day' },
-  'new-years':         { label: "New Year's Pup",      emoji: '🎆',   desc: "Checked in on New Year's Day" },
-  'new-years-eve':     { label: "NYE Pup",             emoji: '🥂',   desc: "Checked in on New Year's Eve" },
-  'valentines':        { label: 'Valentine Pup',       emoji: '💝',   desc: "Checked in on Valentine's Day" },
-  'fourth-of-july':    { label: 'Brave Pup',           emoji: '🎆',   desc: 'Checked in on the Fourth of July' },
-  'st-patricks':       { label: 'Lucky Pup',           emoji: '🍀',   desc: "Checked in on St Patrick's Day" },
-  'easter':            { label: 'Easter Pup',          emoji: '🐣',   desc: 'Checked in on Easter Sunday' },
+  'halloween':            { label: 'Spooky Pup',               emoji: '🎃',    desc: 'Checked in on Halloween' },
+  'thanksgiving':         { label: 'Thankful Pup',             emoji: '🦃',    desc: 'Checked in on Thanksgiving' },
+  'christmas':            { label: 'Christmas Pup',            emoji: '🎄',    desc: 'Checked in on Christmas Day' },
+  'new-year-pup':         { label: "New Year Pup",             emoji: '🎆',    desc: "Checked in on New Year's Day" },
+  'first-pup-of-year':    { label: 'First Pup of the Year',    emoji: '🌟🎆',  desc: "First dog to check in anywhere on January 1st — ultra rare!", rare: true },
+  'last-pup-of-year':     { label: 'Last Pup of the Year',     emoji: '🥂',    desc: "Checked in on New Year's Eve" },
+  'patriot-pup':          { label: 'Patriot Pup',              emoji: '🇺🇸',   desc: 'Checked in on the Fourth of July' },
+  'valentines':           { label: 'Valentine Pup',            emoji: '💝',    desc: "Checked in on Valentine's Day" },
+  'st-patricks':          { label: 'Lucky Pup',                emoji: '🍀',    desc: "Checked in on St Patrick's Day" },
+  'easter':               { label: 'Easter Pup',               emoji: '🐣',    desc: 'Checked in on Easter Sunday' },
+  // ── Legacy (kept for backward compat) ────────────────────────────────────
+  'new-years':            { label: "New Year's Pup",           emoji: '🎆',    desc: "Checked in on New Year's Day" },
+  'new-years-eve':        { label: "NYE Pup",                  emoji: '🥂',    desc: "Checked in on New Year's Eve" },
+  'fourth-of-july':       { label: 'Brave Pup',                emoji: '🎆',    desc: 'Checked in on the Fourth of July' },
+  // ── Friends for Life ─────────────────────────────────────────────────────
+  'friends-for-life':     { label: 'Friends for Life',         emoji: '💛',    desc: 'Shared 10+ park days with another dog' },
+  'best-friends-forever': { label: 'Best Friends Forever',     emoji: '💛💛',  desc: 'Shared 25+ park days with another dog' },
+  'soul-pals':            { label: 'Soul Pals',                emoji: '💛💛💛',desc: 'Shared 50+ park days with another dog' },
+  'legendary-bond':       { label: 'Legendary Bond',           emoji: '👑💛',  desc: 'Shared 100+ park days — extraordinarily rare', rare: true },
 }
 
 export const nikoBase = {

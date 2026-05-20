@@ -7,6 +7,7 @@ import LostDogModal from '../components/LostDogModal'
 import { MapPinIcon } from '../components/Icons'
 import { parks, followedDogs, myDog, getDailyHint } from '../data/sample'
 import { useNiko } from '../context/NikoContext'
+import { getActiveTheme } from '../utils/season'
 
 const DENVER = [39.7392, -104.9903]
 const filterChips = ['All parks', 'Pals nearby', 'Off-leash', 'Not muddy', 'Open now']
@@ -159,7 +160,7 @@ function ConditionTag({ label }) {
   )
 }
 
-function makePawIcon(isBone, hasPals, isSelected, dogCount = 0) {
+function makePawIcon(isBone, hasPals, isSelected, dogCount = 0, isJuly4 = false) {
   const size = isSelected ? 44 : 36
   const bg = isBone ? '#f59e0b' : isSelected ? '#1D9E75' : '#ffffff'
   const iconColor = isBone ? '#fff' : isSelected ? '#fff' : '#1D9E75'
@@ -179,16 +180,22 @@ function makePawIcon(isBone, hasPals, isSelected, dogCount = 0) {
       </svg>`
 
   const badgeSz = isSelected ? 18 : 15
-  const badgeBg = dogCount > 0 ? '#1D9E75' : '#cbd5e1'
-  const badge = isBone ? '' : `<div style="
+  const badge = (isBone || dogCount === 0) ? '' : `<div style="
     position:absolute;bottom:-4px;right:-4px;
     min-width:${badgeSz}px;height:${badgeSz}px;border-radius:${badgeSz}px;
-    background:${badgeBg};border:2px solid white;
+    background:#1D9E75;border:2px solid white;
     display:flex;align-items:center;justify-content:center;
     font-size:${isSelected ? 10 : 9}px;font-weight:900;color:white;
     padding:0 2px;font-family:-apple-system,sans-serif;line-height:1;
     box-shadow:0 1px 3px rgba(0,0,0,0.25);
   ">${dogCount}</div>`
+
+  const flagPin = isJuly4 ? `<div style="
+    position:absolute;top:-6px;left:-6px;
+    font-size:${isSelected ? 14 : 12}px;line-height:1;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+    pointer-events:none;
+  ">🇺🇸</div>` : ''
 
   const html = `<div style="position:relative;width:${size}px;height:${size}px;cursor:pointer;">
     <div style="
@@ -198,6 +205,7 @@ function makePawIcon(isBone, hasPals, isSelected, dogCount = 0) {
       transition:transform 0.1s;
     ">${inner}</div>
     ${badge}
+    ${flagPin}
   </div>`
 
   return L.divIcon({
@@ -211,6 +219,7 @@ function makePawIcon(isBone, hasPals, isSelected, dogCount = 0) {
 export default function Map() {
   const navigate = useNavigate()
   const { nikoLive, boneParkId } = useNiko()
+  const isJuly4 = getActiveTheme().key === 'fourth-of-july'
   const mapContainerRef = useRef(null)
   const mapRef = useRef(null)
   const markersRef = useRef({})
@@ -256,8 +265,8 @@ export default function Map() {
       zoomControl: false,
     })
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
       maxZoom: 19,
     }).addTo(map)
 
@@ -293,7 +302,7 @@ export default function Map() {
 
       const isBone = park.id === boneParkId
       const isSelected = selectedPark?.id === park.id
-      const icon = makePawIcon(isBone, park.hasPals, isSelected, park.dogCount ?? 0)
+      const icon = makePawIcon(isBone, park.hasPals, isSelected, park.dogCount ?? 0, isJuly4)
 
       const marker = L.marker([park.lat, park.lng], {
         icon,
@@ -304,7 +313,7 @@ export default function Map() {
 
       markersRef.current[park.id] = marker
     }
-  }, [mapReady, filteredParks, boneParkId, selectedPark?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mapReady, filteredParks, boneParkId, selectedPark?.id, isJuly4]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // GPS location
   const handleLocate = () => {

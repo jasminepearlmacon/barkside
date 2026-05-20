@@ -5,7 +5,7 @@ import PhotoPicker from '../components/PhotoPicker'
 import { ChevronLeftIcon, CheckIcon, MapPinIcon } from '../components/Icons'
 import { parks, followedDogs, myDog, vibeConfig, milestoneTypes } from '../data/sample'
 import { useApp } from '../context/AppContext'
-import { getHolidayBadgeForToday } from '../utils/season'
+import { getHolidayBadgesForToday, isNewYearsDay } from '../utils/season'
 
 const vibes = ['Full zoomies', 'Chill mode', 'Super social', 'Tired pup']
 const conditionOptions = ['Dry & sunny', 'A bit muddy', 'Busy today', 'Nice & quiet']
@@ -85,7 +85,7 @@ function VibeCard({ vibe, selected, onSelect }) {
 export default function CheckIn() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { addFeedPost, addStory, earnHolidayBadge } = useApp()
+  const { addFeedPost, addStory, earnHolidayBadge, recordCoCheckin, claimFirstPupOfYear } = useApp()
   const preSelectedParkId = location.state?.parkId
 
   const [step, setStep] = useState(0)
@@ -107,11 +107,34 @@ export default function CheckIn() {
     : []
 
   const handleCheckIn = () => {
-    // Auto-award holiday badge if today is a holiday
-    const holidayBadge = getHolidayBadgeForToday()
-    if (holidayBadge) {
-      earnHolidayBadge(myDog.id, holidayBadge)
-      setEarnedBadge(holidayBadge)
+    // Auto-award all applicable holiday badges
+    const holidayBadges = getHolidayBadgesForToday()
+    let primaryBadge = null
+
+    // New Year's Day special: check for First Pup of the Year
+    if (isNewYearsDay()) {
+      const isFirst = claimFirstPupOfYear(myDog.id)
+      if (isFirst) {
+        earnHolidayBadge(myDog.id, 'first-pup-of-year')
+        primaryBadge = 'first-pup-of-year'
+        // Still award new-year-pup too if in list
+      } else {
+        primaryBadge = holidayBadges[0] ?? null
+      }
+    } else {
+      primaryBadge = holidayBadges[0] ?? null
+    }
+
+    for (const badge of holidayBadges) {
+      earnHolidayBadge(myDog.id, badge)
+    }
+    setEarnedBadge(primaryBadge)
+
+    // Record co-checkins with pals at same park (Friends for Life)
+    if (selectedPark) {
+      for (const pal of palDogs) {
+        recordCoCheckin(myDog.id, pal.id, selectedPark.id)
+      }
     }
     // Create a feed post for this check-in
     addFeedPost({

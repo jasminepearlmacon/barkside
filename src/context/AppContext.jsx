@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback } from 'react'
 import { followedDogs, nikoBase } from '../data/sample'
+import { getFriendshipTier, friendKey } from '../utils/season'
 
 const STORAGE_KEY = 'barkside_app'
 
@@ -23,8 +24,15 @@ const STREAK_MILESTONES = [
   { threshold: 10, badge: 'bone-legend' },
 ]
 
+// Pre-seeded demo friendship data
+const DEMO_CO_CHECKINS = {
+  'koda-me':  { count: 12, firstDate: '2026-01-15', parks: { fuller: 8, barnum: 4 } },
+  'bear-me':  { count: 7,  firstDate: '2026-02-01', parks: { fuller: 7 } },
+  'bear-koda':{ count: 25, firstDate: '2025-12-01', parks: { fuller: 20, barnum: 5 } },
+  'koda-luna':{ count: 5,  firstDate: '2026-03-10', parks: { barnum: 5 } },
+}
+
 export function AppProvider({ children }) {
-  // bark counts: { [dogIdOrPostId]: { count: number, barked: boolean } }
   const [barkState, setBarkState] = useState(() => {
     const saved = loadStorage()
     if (saved?.barkState) return saved.barkState
@@ -36,57 +44,41 @@ export function AppProvider({ children }) {
     return initial
   })
 
-  // lost dogs: { [dogId]: { reportedAt: ISO string } }
   const [lostDogs, setLostDogs] = useState(() => loadStorage()?.lostDogs ?? {})
-
-  // bone won state: { parkId, winnerId, wonAt } | null
   const [boneWon, setBoneWon] = useState(() => loadStorage()?.boneWon ?? null)
-
-  // dog profile photos: { [dogId]: dataUrl }
   const [dogPhotos, setDogPhotosRaw] = useState(() => loadStorage()?.dogPhotos ?? {})
-
-  // user-created feed posts
   const [feedPosts, setFeedPosts] = useState(() => loadStorage()?.feedPosts ?? [])
 
-  // stories — 24h TTL
   const [stories, setStories] = useState(() => {
     const saved = loadStorage()?.stories ?? []
     const cutoff = Date.now() - 24 * 60 * 60 * 1000
     return saved.filter(s => new Date(s.createdAt).getTime() > cutoff)
   })
 
-  // viewedStories: Set<storyId> — session only
   const [viewedStories, setViewedStories] = useState(() => new Set())
-
-  // zoomieState: { [dogId]: number } — lifetime zoomie counts
   const [zoomieState, setZoomieState] = useState(() => loadStorage()?.zoomieState ?? {})
-
-  // boneStreaks: { [dogId]: { current: number, best: number, lastDate: string } }
   const [boneStreaks, setBoneStreaks] = useState(() => loadStorage()?.boneStreaks ?? {})
-
-  // holidayBadgesEarned: { [dogId]: string[] } — list of badge keys earned this lifetime
   const [holidayBadgesEarned, setHolidayBadgesEarned] = useState(() => loadStorage()?.holidayBadgesEarned ?? {})
-
-  // moodStatuses: { [dogId]: string }
   const [moodStatuses, setMoodStatusesRaw] = useState(() => loadStorage()?.moodStatuses ?? {})
-
-  // profileCustomizations: { [dogId]: { theme: string, accentColor: string, profileEmoji: string } }
   const [profileCustomizations, setProfileCustomizationsRaw] = useState(() => loadStorage()?.profileCustomizations ?? {})
+
+  // coCheckins: { [friendKey]: { count, firstDate, parks: { [parkId]: count } } }
+  const [coCheckins, setCoCheckins] = useState(() => loadStorage()?.coCheckins ?? DEMO_CO_CHECKINS)
+
+  // firstPupOfYear: { [year]: dogId } — only one per year ever
+  const [firstPupOfYear, setFirstPupOfYear] = useState(() => loadStorage()?.firstPupOfYear ?? {})
 
   const persist = useCallback((patch) => {
     try {
       const current = loadStorage() ?? {}
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, ...patch }))
-    } catch { /* ignore quota errors for large photos */ }
+    } catch { /* ignore quota errors */ }
   }, [])
 
   const toggleBark = useCallback((key, baseCount) => {
     setBarkState(prev => {
       const cur = prev[key] ?? { count: baseCount ?? 0, barked: false }
-      const next = {
-        ...prev,
-        [key]: { count: cur.barked ? cur.count - 1 : cur.count + 1, barked: !cur.barked },
-      }
+      const next = { ...prev, [key]: { count: cur.barked ? cur.count - 1 : cur.count + 1, barked: !cur.barked } }
       try { persist({ barkState: next }) } catch { /* ignore */ }
       return next
     })
@@ -151,33 +143,23 @@ export function AppProvider({ children }) {
   }, [persist])
 
   const markStoryViewed = useCallback((storyId) => {
-    setViewedStories(prev => {
-      const next = new Set(prev)
-      next.add(storyId)
-      return next
-    })
+    setViewedStories(prev => { const next = new Set(prev); next.add(storyId); return next })
   }, [])
 
-  // Add a zoomie for a dog, returns any newly unlocked badge key or null
   const addZoomie = useCallback((dogId) => {
     let newBadge = null
     setZoomieState(prev => {
       const current = (prev[dogId] ?? 0) + 1
       const next = { ...prev, [dogId]: current }
       persist({ zoomieState: next })
-      // Check milestones — find the highest threshold just crossed
       for (const { threshold, badge } of ZOOMIE_MILESTONES) {
-        if (current === threshold) {
-          newBadge = badge
-          break
-        }
+        if (current === threshold) { newBadge = badge; break }
       }
       return next
     })
     return newBadge
   }, [persist])
 
-  // Update bone streak for a dog (call on successful bone claim)
   const updateBoneStreak = useCallback((dogId) => {
     let newBadge = null
     setBoneStreaks(prev => {
@@ -189,17 +171,13 @@ export function AppProvider({ children }) {
       const next = { ...prev, [dogId]: { current, best, lastDate: today } }
       persist({ boneStreaks: next })
       for (const { threshold, badge } of STREAK_MILESTONES) {
-        if (current === threshold) {
-          newBadge = badge
-          break
-        }
+        if (current === threshold) { newBadge = badge; break }
       }
       return next
     })
     return newBadge
   }, [persist])
 
-  // Earn a holiday badge for a dog (idempotent per badge key)
   const earnHolidayBadge = useCallback((dogId, badge) => {
     setHolidayBadgesEarned(prev => {
       const existing = prev[dogId] ?? []
@@ -226,34 +204,84 @@ export function AppProvider({ children }) {
     })
   }, [persist])
 
+  // Record a shared park day between two dogs — returns { newTier, prevTier } if tier changed
+  const recordCoCheckin = useCallback((dogId1, dogId2, parkId) => {
+    const today = new Date().toISOString().slice(0, 10)
+    let tierChange = null
+    setCoCheckins(prev => {
+      const key = friendKey(dogId1, dogId2)
+      const existing = prev[key] ?? { count: 0, firstDate: today, parks: {} }
+      const newCount = existing.count + 1
+      const newParks = { ...existing.parks, [parkId]: (existing.parks[parkId] ?? 0) + 1 }
+      const prevTier = getFriendshipTier(existing.count)
+      const newTier = getFriendshipTier(newCount)
+      if (newTier?.tier !== prevTier?.tier) tierChange = { newTier, prevTier }
+      const next = { ...prev, [key]: { count: newCount, firstDate: existing.firstDate, parks: newParks } }
+      persist({ coCheckins: next })
+      return next
+    })
+    return tierChange
+  }, [persist])
+
+  // Get friendship data between two dogs
+  const getFriendship = useCallback((dogId1, dogId2) => {
+    const key = friendKey(dogId1, dogId2)
+    const data = coCheckins[key]
+    if (!data) return null
+    const tier = getFriendshipTier(data.count)
+    const mostCommonParkId = Object.entries(data.parks ?? {}).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+    return { ...data, tier, mostCommonParkId }
+  }, [coCheckins])
+
+  // Get all friends for a dog (that have reached at least Friends for Life tier)
+  const getFriendsForLife = useCallback((dogId) => {
+    return Object.entries(coCheckins)
+      .filter(([key]) => key.split('-').includes(dogId))
+      .map(([key, data]) => {
+        const tier = getFriendshipTier(data.count)
+        if (!tier) return null
+        const otherId = key.split('-').find(id => id !== dogId)
+        const mostCommonParkId = Object.entries(data.parks ?? {}).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+        return { otherId, ...data, tier, mostCommonParkId }
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.count - a.count)
+  }, [coCheckins])
+
+  // Claim "First Pup of the Year" — idempotent, only first call per year wins
+  const claimFirstPupOfYear = useCallback((dogId) => {
+    const year = String(new Date().getFullYear())
+    let isFirst = false
+    setFirstPupOfYear(prev => {
+      if (prev[year]) return prev
+      isFirst = true
+      const next = { ...prev, [year]: dogId }
+      persist({ firstPupOfYear: next })
+      return next
+    })
+    return isFirst
+  }, [persist])
+
+  const getFirstPupOfYear = useCallback((year) => {
+    return firstPupOfYear[String(year ?? new Date().getFullYear())] ?? null
+  }, [firstPupOfYear])
+
   return (
     <AppContext.Provider value={{
-      barkState,
-      toggleBark,
-      initBark,
-      lostDogs,
-      reportLost,
-      markFound,
-      boneWon,
-      claimBone,
-      dogPhotos,
-      setDogPhoto,
-      feedPosts,
-      addFeedPost,
-      stories,
-      addStory,
-      viewedStories,
-      markStoryViewed,
-      zoomieState,
-      addZoomie,
-      boneStreaks,
-      updateBoneStreak,
-      holidayBadgesEarned,
-      earnHolidayBadge,
-      moodStatuses,
-      setMoodStatus,
-      profileCustomizations,
-      setProfileCustomization,
+      barkState, toggleBark, initBark,
+      lostDogs, reportLost, markFound,
+      boneWon, claimBone,
+      dogPhotos, setDogPhoto,
+      feedPosts, addFeedPost,
+      stories, addStory,
+      viewedStories, markStoryViewed,
+      zoomieState, addZoomie,
+      boneStreaks, updateBoneStreak,
+      holidayBadgesEarned, earnHolidayBadge,
+      moodStatuses, setMoodStatus,
+      profileCustomizations, setProfileCustomization,
+      coCheckins, recordCoCheckin, getFriendship, getFriendsForLife,
+      firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
     }}>
       {children}
     </AppContext.Provider>

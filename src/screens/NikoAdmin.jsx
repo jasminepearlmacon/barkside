@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNiko, getScheduleStatus, getAutoBoneParkId } from '../context/NikoContext'
-import { parks, vibeConfig } from '../data/sample'
+import { parks, vibeConfig, myDog } from '../data/sample'
 import { useSeason } from '../context/SeasonContext'
 import { themeConfig, isDoubleBoneTuesday, isGoldenBoneDay } from '../utils/season'
+import BarksideWrapped from '../components/BarksideWrapped'
 
 const vibes = ['Full zoomies', 'Chill mode', 'Super social', 'Tired pup']
 const conditionOptions = ['Dry & sunny', 'A bit muddy', 'Busy today', 'Nice & quiet', 'Off-leash', 'On-leash']
@@ -62,6 +63,7 @@ export default function NikoAdmin() {
 
   const [draft, setDraft] = useState({ ...manualStatus })
   const [saved, setSaved] = useState(false)
+  const [showWrappedPreview, setShowWrappedPreview] = useState(false)
 
   const today = new Date()
   const isActuallyTuesday = isDoubleBoneTuesday(today)
@@ -368,10 +370,30 @@ export default function NikoAdmin() {
           </div>
         </div>
 
+        {/* Wrapped Preview */}
+        <div>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">🎁 Barkside Wrapped Preview</p>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 mb-3">
+            <p className="text-sm text-gray-300 mb-1">Preview how Wrapped cards look before December.</p>
+            <p className="text-xs text-gray-500">Shows {myDog.name}'s sample Wrapped card for {new Date().getFullYear() - 1}.</p>
+          </div>
+          <button
+            onClick={() => setShowWrappedPreview(true)}
+            className="w-full py-3 rounded-2xl font-bold text-sm text-white active:scale-95 transition-transform"
+            style={{ background: 'linear-gradient(135deg, #d4af37, #b8860b)' }}
+          >
+            🎁 Preview Wrapped Card
+          </button>
+        </div>
+
         <p className="text-center text-xs text-gray-600 pb-4">
           Changes are instant · Niko is loved by {(1203).toLocaleString()} followers
         </p>
       </div>
+
+      {showWrappedPreview && (
+        <BarksideWrapped dog={myDog} year={new Date().getFullYear() - 1} onClose={() => setShowWrappedPreview(false)} />
+      )}
     </div>
   )
 }
