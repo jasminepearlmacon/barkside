@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
@@ -641,6 +641,70 @@ function parseRelativeMs(str) {
   return 60 * 60000
 }
 
+// ── July 4th one-shot fireworks burst ────────────────────────────────────────
+
+const FW_POSITIONS = [
+  { left: '18%', top: '12%', colors: ['#ef4444', '#fca5a5'], delay: 0 },
+  { left: '76%', top: '8%',  colors: ['#f1f5f9', '#bfdbfe'], delay: 550 },
+  { left: '48%', top: '25%', colors: ['#3b82f6', '#93c5fd'], delay: 1050 },
+  { left: '84%', top: '18%', colors: ['#ef4444', '#fde047'], delay: 1550 },
+]
+const SPARK_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
+
+function FireworkBurst({ left, top, colors, delay }) {
+  const sparks = SPARK_ANGLES.map(deg => {
+    const rad = deg * Math.PI / 180
+    return { ex: Math.round(Math.cos(rad) * 52), ey: Math.round(Math.sin(rad) * 52) }
+  })
+  return (
+    <div style={{ position: 'absolute', left, top, width: 0, height: 0 }}>
+      <div style={{
+        position: 'absolute', width: 18, height: 18, borderRadius: '50%',
+        background: `radial-gradient(circle, #fff 0%, ${colors[0]} 55%, transparent 100%)`,
+        boxShadow: `0 0 22px 8px ${colors[0]}90`,
+        animation: `fw-core 0.9s ease-out ${delay}ms both`,
+      }} />
+      {sparks.map((s, i) => (
+        <div key={i} style={{
+          position: 'absolute', width: 5, height: 5, borderRadius: '50%',
+          background: colors[i % colors.length],
+          boxShadow: `0 0 4px 1px ${colors[i % colors.length]}`,
+          '--ex': `${s.ex}px`, '--ey': `${s.ey}px`,
+          animation: `fw-spark 1.3s ease-out ${delay}ms both`,
+        }} />
+      ))}
+    </div>
+  )
+}
+
+function July4FireworksBurst() {
+  const started = useRef(false)
+  const [show, setShow] = useState(true)
+
+  useEffect(() => {
+    if (started.current) {
+      // StrictMode second-mount: ref survives, just restart the hide timer
+      const t = setTimeout(() => setShow(false), 3200)
+      return () => clearTimeout(t)
+    }
+    started.current = true
+    if (sessionStorage.getItem('july4-burst')) {
+      setShow(false)
+      return
+    }
+    sessionStorage.setItem('july4-burst', '1')
+    const t = setTimeout(() => setShow(false), 3200)
+    return () => clearTimeout(t)
+  }, [])
+
+  if (!show) return null
+  return (
+    <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 200 }}>
+      {FW_POSITIONS.map((fw, i) => <FireworkBurst key={i} {...fw} />)}
+    </div>
+  )
+}
+
 export default function Home() {
   const navigate = useNavigate()
   const { nikoLive, boneParkId, isGoldenBone, isDoubleBone, secondBoneParkId } = useNiko()
@@ -839,9 +903,21 @@ export default function Home() {
   return (
     <div className="pb-2 relative">
       <SeasonDecorations />
+      {isJuly4 && <July4FireworksBurst />}
 
       {/* Top bar */}
-      <div className={`sticky top-0 z-10 border-b border-gray-100 px-4 py-3 flex items-center justify-between ${headerBg}`}>
+      <div className={`sticky top-0 z-10 border-b border-gray-100 px-4 py-3 flex items-center justify-between relative overflow-hidden ${headerBg}`}>
+        {isJuly4 && (
+          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+            {['★','✦','★','✦','★','★','✦','★','✦','★','★','✦'].map((s, i) => (
+              <span key={i} className="absolute text-white" style={{
+                left: `${(i * 8 + 2) % 96}%`, top: `${(i * 7 + 8) % 82}%`,
+                fontSize: `${6 + (i % 3) * 2}px`, opacity: 0.18,
+                animation: `season-twinkle ${2.5 + i * 0.35}s ease-in-out ${i * 0.22}s infinite`,
+              }}>{s}</span>
+            ))}
+          </div>
+        )}
         <div className="flex items-center gap-2">
           <img src={nikoLogo} alt="Barkside" className="w-8 h-8 object-contain" />
           <span className={`text-lg font-black tracking-tight ${headerText}`}>
@@ -866,8 +942,8 @@ export default function Home() {
 
       {/* Seasonal banner */}
       {theme.bannerText && (
-        <div className={`px-4 py-2.5 flex items-center gap-2 ${theme.bannerBg ?? 'bg-gray-900'}`}>
-          <p className={`text-xs font-semibold ${theme.bannerText2 ?? 'text-white'} flex-1`}>{theme.bannerText}</p>
+        <div className={`px-4 py-2 ${theme.bannerBg ?? 'bg-gray-900'}`}>
+          <p className={`text-xs font-semibold leading-snug ${theme.bannerText2 ?? 'text-white'}`}>{theme.bannerText}</p>
         </div>
       )}
 

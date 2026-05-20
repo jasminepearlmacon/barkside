@@ -164,7 +164,7 @@ export const themeConfig = {
     boneEmoji: '🎆',
     gradientBone: 'linear-gradient(135deg, #1d4ed8 0%, #dc2626 50%, #1d4ed8 100%)',
     hintPrefix: "It's hidden somewhere red, white, and BEAUTIFUL...",
-    decorations: 'stars-confetti',
+    decorations: null,
     nikoOverlay: 'bandana',
     bannerText: '🇺🇸 Happy 4th of July! Stay safe out there pups! 🎆',
     bannerBg: 'bg-blue-950',
