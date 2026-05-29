@@ -75,6 +75,24 @@ export function AppProvider({ children }) {
     } catch { /* ignore quota errors */ }
   }, [])
 
+  // notifReadIds: Set of notification IDs the user has read
+  const [notifReadIds, setNotifReadIds] = useState(() => new Set(loadStorage()?.notifReadIds ?? []))
+
+  const markNotifRead = useCallback((id) => {
+    setNotifReadIds(prev => {
+      const next = new Set(prev)
+      next.add(id)
+      persist({ notifReadIds: [...next] })
+      return next
+    })
+  }, [persist])
+
+  const markAllNotifsRead = useCallback((ids) => {
+    const next = new Set(ids)
+    setNotifReadIds(next)
+    persist({ notifReadIds: [...next] })
+  }, [persist])
+
   const toggleBark = useCallback((key, baseCount) => {
     setBarkState(prev => {
       const cur = prev[key] ?? { count: baseCount ?? 0, barked: false }
@@ -282,6 +300,7 @@ export function AppProvider({ children }) {
       profileCustomizations, setProfileCustomization,
       coCheckins, recordCoCheckin, getFriendship, getFriendsForLife,
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
+      notifReadIds, markNotifRead, markAllNotifsRead,
     }}>
       {children}
     </AppContext.Provider>

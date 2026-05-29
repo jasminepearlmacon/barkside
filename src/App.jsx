@@ -12,6 +12,7 @@ import Pals from './screens/Pals'
 import Dogs from './screens/Dogs'
 import Me from './screens/Me'
 import NikoAdmin from './screens/NikoAdmin'
+import Notifications from './screens/Notifications'
 import Splash from './screens/Splash'
 
 function Shell() {
@@ -31,6 +32,7 @@ function Shell() {
           <Route path="/dogs" element={<Dogs />} />
           <Route path="/me" element={<Me />} />
           <Route path="/niko-admin" element={<NikoAdmin />} />
+          <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </main>
       {!isAdmin && <BottomNav />}

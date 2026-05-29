@@ -8,6 +8,7 @@ import SeasonDecorations from '../components/SeasonDecorations'
 import nikoLogo from '../niko-logo.png'
 import { BellIcon, MessageIcon, PlusIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, parks, milestoneTypes, getDailyHint, firstSniffEvents } from '../data/sample'
+import { sampleNotifications } from '../data/notifications'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 import { useSeason } from '../context/SeasonContext'
@@ -708,7 +709,7 @@ function July4FireworksBurst() {
 export default function Home() {
   const navigate = useNavigate()
   const { nikoLive, boneParkId, isGoldenBone, isDoubleBone, secondBoneParkId } = useNiko()
-  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife } = useApp()
+  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife, notifReadIds } = useApp()
   const { theme, activeThemeKey } = useSeason()
   const [showCompose, setShowCompose] = useState(false)
   const [viewerStories, setViewerStories] = useState([])
@@ -896,6 +897,7 @@ export default function Home() {
   const isNYE = activeThemeKey === 'nye'
   const isNYD = activeThemeKey === 'new-years-day'
   const isJuly4 = activeThemeKey === 'fourth-of-july'
+  const hasUnread = sampleNotifications.some(n => !notifReadIds.has(n.id))
   const accentColor = theme.accentColor ?? '#1D9E75'
   const headerBg = isChristmas ? 'bg-red-900' : isNYE ? 'bg-yellow-950' : isJuly4 ? 'bg-blue-950' : 'bg-white'
   const headerText = (isChristmas || isNYE || isJuly4) ? 'text-white' : 'text-gray-900'
@@ -930,10 +932,10 @@ export default function Home() {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <button className="relative p-1">
-            <BellIcon className={`w-5 h-5 ${isChristmas ? 'text-red-200' : 'text-gray-600'}`} />
-            <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full" />
-          </button>
+          <Link to="/notifications" className="relative p-1">
+            <BellIcon className={`w-5 h-5 ${isChristmas ? 'text-red-200' : isNYE ? 'text-yellow-200' : (isJuly4 || isNYD) ? 'text-white' : 'text-gray-600'}`} />
+            {hasUnread && <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full" />}
+          </Link>
           <Link to="/me">
             <DogAvatar dog={myDog} size="sm" />
           </Link>

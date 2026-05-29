@@ -47,12 +47,57 @@ export function UserCircleIcon({ className = 'w-5 h-5' }) {
   )
 }
 
-export function DogMeIcon({ className = 'w-5 h-5' }) {
-  return <img src="/me-icon.png" className={className} alt="" style={{ objectFit: 'contain' }} />
+export function DogMeIcon({ className = 'w-6 h-6' }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      {/* Head — large, round, wide */}
+      <circle cx="12" cy="14" r="6.5" />
+      {/* Left ear — short wide triangle, barely clears head top */}
+      <path d="M7 11 L7.5 7 L11 9.5 Z" />
+      {/* Right ear — mirrored */}
+      <path d="M17 11 L16.5 7 L13 9.5 Z" />
+      {/* Mask arch — Klee Kai marking above eyes */}
+      <path d="M7.5 12.5 Q10 11 12 11 Q14 11 16.5 12.5" />
+      {/* Eyes */}
+      <circle cx="9.8" cy="14" r="1" fill="currentColor" stroke="none" />
+      <circle cx="14.2" cy="14" r="1" fill="currentColor" stroke="none" />
+      {/* Nose */}
+      <ellipse cx="12" cy="16.5" rx="1.3" ry="0.9" fill="currentColor" stroke="none" />
+      {/* Mouth */}
+      <path d="M10.5 18 Q12 19.5 13.5 18" />
+    </svg>
+  )
 }
 
-export function TwoDogsIcon({ className = 'w-5 h-5' }) {
-  return <img src="/pals-icon.png" className={className} alt="" style={{ objectFit: 'contain' }} />
+export function TwoDogsIcon({ className = 'w-6 h-6' }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      {/* Heart — two lobes + downward point */}
+      <circle cx="10.5" cy="4.5" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="13.5" cy="4.5" r="1.5" fill="currentColor" stroke="none" />
+      <path d="M9 5.5 L12 8 L15 5.5 Z" fill="currentColor" stroke="none" />
+      {/* Left dog head */}
+      <circle cx="8" cy="16" r="4" />
+      {/* Left dog ears — short, low-profile */}
+      <path d="M5 13.2 L5.5 10.5 L8 12 Z" />
+      <path d="M11 13.2 L10.5 10.5 L8 12 Z" />
+      {/* Left dog eyes */}
+      <circle cx="6.5" cy="15.5" r="0.7" fill="currentColor" stroke="none" />
+      <circle cx="9.5" cy="15.5" r="0.7" fill="currentColor" stroke="none" />
+      {/* Left dog nose */}
+      <ellipse cx="8" cy="17.5" rx="1" ry="0.7" fill="currentColor" stroke="none" />
+      {/* Right dog head */}
+      <circle cx="16" cy="16" r="4" />
+      {/* Right dog ears — short, low-profile */}
+      <path d="M13 13.2 L13.5 10.5 L16 12 Z" />
+      <path d="M19 13.2 L18.5 10.5 L16 12 Z" />
+      {/* Right dog eyes */}
+      <circle cx="14.5" cy="15.5" r="0.7" fill="currentColor" stroke="none" />
+      <circle cx="17.5" cy="15.5" r="0.7" fill="currentColor" stroke="none" />
+      {/* Right dog nose */}
+      <ellipse cx="16" cy="17.5" rx="1" ry="0.7" fill="currentColor" stroke="none" />
+    </svg>
+  )
 }
 
 export function BellIcon({ className = 'w-5 h-5' }) {
