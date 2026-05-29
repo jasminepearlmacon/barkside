@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import splashBg from '../splash-bg.png'
 import nikoImg from '../niko-logo.png'
 import { parks } from '../data/sample'
-import { profileThemes, accentColors } from '../utils/season'
+import { profileThemes, profileOverlays, accentColors } from '../utils/season'
 import { useApp } from '../context/AppContext'
 
 const PERSONALITY_TAGS = [
@@ -44,27 +44,44 @@ function ProgressDots({ step, total }) {
 // ─── Step 1: Welcome ─────────────────────────────────────────────────────────
 function StepWelcome({ onNext }) {
   return (
-    <div className="flex flex-col items-center justify-end h-full pb-16 px-8 text-center">
-      <div className="mb-8">
+    <div className="flex flex-col h-full">
+      {/* Dark gradient at top — behind text only */}
+      <div
+        className="absolute inset-x-0 top-0 h-52 pointer-events-none"
+        style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.25) 70%, transparent 100%)', zIndex: 1 }}
+      />
+      {/* Dark gradient at bottom — behind buttons */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-56 pointer-events-none"
+        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.25) 70%, transparent 100%)', zIndex: 1 }}
+      />
+
+      {/* Title — sits over the sky at the top */}
+      <div className="px-8 pt-14 text-center" style={{ zIndex: 2, position: 'relative' }}>
         <h1
-          style={{ ...PLAYFAIR, fontSize: '2.6rem', fontWeight: 700, color: '#F5A623', textShadow: '0 2px 16px rgba(0,0,0,0.5)' }}
+          style={{ ...PLAYFAIR, fontSize: '2.4rem', fontWeight: 700, color: '#F5A623', textShadow: '0 2px 14px rgba(0,0,0,0.6)', lineHeight: 1.2 }}
         >
           Welcome to Barkside 🐾
         </h1>
-        <p className="mt-3 text-white/80 text-base font-medium" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+        <p className="mt-2.5 text-white/90 text-base font-medium" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.6)' }}>
           Denver's dog park social network
         </p>
       </div>
 
-      <button
-        onClick={onNext}
-        className="w-full max-w-xs py-4 rounded-2xl font-black text-lg text-white shadow-xl active:scale-95 transition-transform"
-        style={{ background: '#F5A623' }}
-      >
-        Get started 🐾
-      </button>
+      {/* Middle spacer — Niko & mountain scene completely unobstructed */}
+      <div className="flex-1" />
 
-      <p className="mt-4 text-white/50 text-sm">Already have an account? Sign in</p>
+      {/* Buttons — over the bottom gradient */}
+      <div className="px-8 pb-12 text-center" style={{ zIndex: 2, position: 'relative' }}>
+        <button
+          onClick={onNext}
+          className="w-full py-4 rounded-2xl font-black text-lg text-white shadow-xl active:scale-95 transition-transform"
+          style={{ background: '#F5A623' }}
+        >
+          Get started 🐾
+        </button>
+        <p className="mt-4 text-white/60 text-sm">Already have an account? Sign in</p>
+      </div>
     </div>
   )
 }
@@ -293,30 +310,23 @@ function StepParks({ selected, onToggle, onNext }) {
 // ─── Step 5: Customize Profile ────────────────────────────────────────────────
 const PROFILE_EMOJIS = ['🐾', '⭐', '🏅', '🦴', '🌀', '💛', '🔥', '👑', '🎯', '💎']
 
+// Curated selection for onboarding (most visually interesting across categories)
+const ONBOARDING_THEMES = [
+  'classic', 'cotton-candy', 'rainbow', 'aurora', 'neon-lights',
+  'galaxy', 'watermelon', 'mermaid', 'golden-hour', 'mountain-sunset',
+  'tie-dye', 'pink-camo', 'red-plaid', 'paw-prints', 'park-scene',
+]
+
 function StepCustomize({ data, onChange, onNext }) {
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto px-5 pt-2 pb-4">
         <h2 className="text-xl font-black text-gray-900 mb-1">Make it yours! 🎨</h2>
-        <p className="text-sm text-gray-500 mb-5">Customize how your profile looks</p>
-
-        {/* Profile emoji */}
-        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Emoji</p>
-        <div className="flex flex-wrap gap-2 mb-5">
-          {PROFILE_EMOJIS.map(e => (
-            <button
-              key={e}
-              onClick={() => onChange({ profileEmoji: data.profileEmoji === e ? null : e })}
-              className={`text-xl p-2.5 rounded-xl border-2 transition-all ${data.profileEmoji === e ? 'border-[#1D9E75] bg-[#e8f7f2]' : 'border-gray-100'}`}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
+        <p className="text-sm text-gray-500 mb-4">Customize how your profile looks — you can always change it later</p>
 
         {/* Accent color */}
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Accent Color</p>
-        <div className="flex gap-3 flex-wrap mb-5">
+        <div className="flex gap-3 flex-wrap mb-4">
           {accentColors.map(c => (
             <button
               key={c.value}
@@ -326,28 +336,72 @@ function StepCustomize({ data, onChange, onNext }) {
                 background: c.value,
                 borderColor: data.accentColor === c.value ? '#111' : 'white',
                 transform: data.accentColor === c.value ? 'scale(1.15)' : 'scale(1)',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.15)',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
               }}
               title={c.name}
             />
           ))}
         </div>
 
-        {/* Background theme */}
+        {/* Profile emoji */}
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Emoji</p>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {PROFILE_EMOJIS.map(e => (
+            <button
+              key={e}
+              onClick={() => onChange({ profileEmoji: data.profileEmoji === e ? null : e })}
+              className={`text-xl p-2 rounded-xl border-2 transition-all ${data.profileEmoji === e ? 'border-[#1D9E75] bg-[#e8f7f2]' : 'border-gray-100'}`}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+
+        {/* Background theme (curated picks) */}
         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Background</p>
-        <div className="grid grid-cols-5 gap-2">
-          {Object.entries(profileThemes).map(([key, t]) => (
+        <div className="grid grid-cols-5 gap-2 mb-4">
+          {ONBOARDING_THEMES.map(key => {
+            const t = profileThemes[key]
+            if (!t) return null
+            return (
+              <button
+                key={key}
+                onClick={() => onChange({ theme: key })}
+                className="relative h-12 rounded-xl border-2 overflow-hidden transition-all"
+                style={{
+                  ...t.style,
+                  borderColor: data.theme === key ? '#1D9E75' : 'rgba(0,0,0,0.06)',
+                  transform: data.theme === key ? 'scale(1.08)' : 'scale(1)',
+                }}
+                title={t.name}
+              >
+                {data.theme === key && (
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                    <span className="text-white font-black text-sm">✓</span>
+                  </div>
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Overlay pattern */}
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Overlay Pattern <span className="font-normal text-gray-400">(optional)</span></p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => onChange({ overlay: null })}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-all ${!data.overlay ? 'border-[#1D9E75] bg-[#e8f7f2] text-[#1D9E75]' : 'border-gray-200 text-gray-600'}`}
+          >
+            ✕ None
+          </button>
+          {Object.entries(profileOverlays).map(([key, ov]) => (
             <button
               key={key}
-              onClick={() => onChange({ theme: key })}
-              className="h-12 rounded-xl border-2 transition-all"
-              style={{
-                ...(t.style || { background: t.bg }),
-                borderColor: data.theme === key ? '#1D9E75' : 'transparent',
-                transform: data.theme === key ? 'scale(1.08)' : 'scale(1)',
-              }}
-              title={t.name}
-            />
+              onClick={() => onChange({ overlay: data.overlay === key ? null : key })}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-all ${data.overlay === key ? 'border-[#1D9E75] bg-[#e8f7f2] text-[#1D9E75]' : 'border-gray-200 text-gray-600'}`}
+            >
+              {ov.name}
+            </button>
           ))}
         </div>
       </div>
@@ -443,7 +497,7 @@ export default function Onboarding() {
   const [personality, setPersonality] = useState([])
   const [selectedParks, setSelectedParks] = useState([])
   const [customization, setCustomization] = useState({
-    profileEmoji: null, accentColor: '#1D9E75', theme: 'classic',
+    profileEmoji: null, accentColor: '#1D9E75', theme: 'classic', overlay: null,
   })
 
   const updateDog = (patch) => setDogData(prev => ({ ...prev, ...patch }))
@@ -490,6 +544,7 @@ export default function Onboarding() {
       profileEmoji: customization.profileEmoji,
       accentColor: customization.accentColor,
       theme: customization.theme,
+      overlay: customization.overlay,
     })
 
     navigate('/home', { replace: true })

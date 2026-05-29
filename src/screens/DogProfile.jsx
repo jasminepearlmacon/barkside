@@ -6,7 +6,8 @@ import LostDogModal from '../components/LostDogModal'
 import BarksideWrapped from '../components/BarksideWrapped'
 import { ChevronLeftIcon, MessageIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, milestoneTypes, parks } from '../data/sample'
-import { profileThemes, accentColors, getFriendshipTier } from '../utils/season'
+import { profileThemes, profileOverlays, accentColors, getFriendshipTier } from '../utils/season'
+import ProfileCustomizer from '../components/ProfileCustomizer'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 
@@ -156,6 +157,8 @@ export default function DogProfile() {
   const accentColor = customization.accentColor ?? '#1D9E75'
   const profileThemeKey = customization.theme ?? 'classic'
   const profileTheme = profileThemes[profileThemeKey] ?? profileThemes.classic
+  const profileOverlayKey = customization.overlay ?? null
+  const profileOverlay = profileOverlayKey ? profileOverlays[profileOverlayKey] : null
 
   // All milestones: from dog data + earned holiday badges
   const allMilestoneKeys = [
@@ -194,9 +197,12 @@ export default function DogProfile() {
         )}
       </div>
 
-      {/* Hero with profile theme background */}
-      <div className="pb-4" style={profileTheme.style}>
-        <div className="flex flex-col items-center pt-6 pb-2 px-4">
+      {/* Hero with profile theme background + optional overlay */}
+      <div className="pb-4 relative overflow-hidden" style={profileTheme.style}>
+        {profileOverlay && (
+          <div className="absolute inset-0 pointer-events-none" style={profileOverlay.style} />
+        )}
+        <div className="relative z-10 flex flex-col items-center pt-6 pb-2 px-4">
           <div className="relative">
             <DogAvatar dog={dog} size="xl" showStatus />
             {dog.status === 'checked-in' && (
@@ -362,49 +368,11 @@ export default function DogProfile() {
           {/* Customize profile button (my dog only) */}
           {isMe && (
             <button
-              onClick={() => setShowCustomize(c => !c)}
+              onClick={() => setShowCustomize(true)}
               className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-purple-200 text-purple-600 bg-purple-50 active:scale-95 transition-all"
             >
               🎨 Customize Profile
             </button>
-          )}
-
-          {/* Profile customization panel */}
-          {isMe && showCustomize && (
-            <div className="mt-3 w-full bg-white rounded-2xl border border-purple-100 p-4 shadow-sm">
-              {/* Profile emoji */}
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Emoji</p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {['🐾', '⭐', '🏅', '🦴', '🌀', '💛', '🔥', '👑', '🎯', '💎'].map(e => (
-                  <button key={e} onClick={() => setProfileCustomization(dog.id, { profileEmoji: profileEmoji === e ? null : e })}
-                    className={`text-xl p-2 rounded-xl border-2 transition-all ${customization.profileEmoji === e ? 'border-purple-400 bg-purple-50' : 'border-gray-100'}`}>
-                    {e}
-                  </button>
-                ))}
-              </div>
-
-              {/* Accent color */}
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Accent Color</p>
-              <div className="flex gap-2 flex-wrap mb-4">
-                {accentColors.map(c => (
-                  <button key={c.value} onClick={() => setProfileCustomization(dog.id, { accentColor: c.value })}
-                    className={`w-8 h-8 rounded-full border-4 transition-all ${customization.accentColor === c.value ? 'border-gray-800 scale-110' : 'border-white'}`}
-                    style={{ background: c.value }}
-                    title={c.name} />
-                ))}
-              </div>
-
-              {/* Background theme */}
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Background</p>
-              <div className="grid grid-cols-5 gap-2">
-                {Object.entries(profileThemes).map(([key, t]) => (
-                  <button key={key} onClick={() => setProfileCustomization(dog.id, { theme: key })}
-                    className={`h-10 rounded-xl border-2 transition-all ${customization.theme === key ? 'border-purple-400 scale-105' : 'border-gray-200'}`}
-                    style={t.style || { background: t.bg }}
-                    title={t.name} />
-                ))}
-              </div>
-            </div>
           )}
 
           {/* Lost Dog Alert button */}
@@ -421,7 +389,7 @@ export default function DogProfile() {
         </div>
 
         {/* Stats row */}
-        <div className="mx-4 mt-4 bg-white/70 backdrop-blur rounded-2xl py-4 px-2 border border-white/50">
+        <div className="relative z-10 mx-4 mt-4 bg-white/70 backdrop-blur rounded-2xl py-4 px-2 border border-white/50">
           <div className="flex divide-x divide-gray-200">
             <div className="flex-1 flex flex-col items-center gap-0.5">
               <span className="text-xl font-black text-gray-900">{dog.stats.visits}</span>
@@ -630,6 +598,18 @@ export default function DogProfile() {
 
       {showLostModal && (
         <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />
+      )}
+
+      {showCustomize && (
+        <ProfileCustomizer
+          dog={dog}
+          current={customization}
+          onSave={(patch) => {
+            setProfileCustomization(dog.id, patch)
+            setShowCustomize(false)
+          }}
+          onClose={() => setShowCustomize(false)}
+        />
       )}
 
       {showWrapped && (

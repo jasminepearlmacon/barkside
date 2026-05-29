@@ -1,7 +1,17 @@
 export function HomeIcon({ className = 'w-5 h-5' }) {
+  // Dog house: triangular roof, arch dog door, tiny bone nameplate
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955a1.126 1.126 0 011.591 0L21.75 12M4.5 9.75v10.125A1.125 1.125 0 005.625 21h4.5v-4.875A1.125 1.125 0 0111.25 15h1.5a1.125 1.125 0 011.125 1.125V21h4.5a1.125 1.125 0 001.125-1.125V9.75" />
+    <svg className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      {/* Roof */}
+      <path d="M2.5 11 L12 3 L21.5 11" />
+      {/* Walls */}
+      <path d="M4.5 11 L4.5 21.5 L19.5 21.5 L19.5 11" />
+      {/* Dog door arch */}
+      <path d="M9.5 21.5 L9.5 16.5 A2.5 2.5 0 0 1 14.5 16.5 L14.5 21.5" />
+      {/* Bone nameplate above door */}
+      <line x1="10.5" y1="14" x2="13.5" y2="14" />
+      <circle cx="10" cy="14" r="0.65" fill="currentColor" stroke="none" />
+      <circle cx="14" cy="14" r="0.65" fill="currentColor" stroke="none" />
     </svg>
   )
 }

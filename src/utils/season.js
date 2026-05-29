@@ -205,17 +205,75 @@ export const themeConfig = {
   },
 }
 
+// ─── Profile background themes ───────────────────────────────────────────────
+// Each theme: { name, category, style (CSS object for the hero div) }
 export const profileThemes = {
-  classic:    { name: 'Classic',          bg: '#ffffff',  style: {} },
-  galaxy:     { name: 'Galaxy',           bg: '#0f0c29',  style: { background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' } },
-  'paw-prints':{ name: 'Paw Prints',      bg: '#f0faf5',  style: { background: '#f0faf5' } },
-  bones:      { name: 'Bones',            bg: '#fffbf0',  style: { background: '#fffbf0' } },
-  rainbow:    { name: 'Rainbow',          bg: '#fce7f3',  style: { background: 'linear-gradient(160deg, #ff6b6b, #ffd93d, #6bcf7f, #4ecdc4, #a29bfe)' } },
-  forest:     { name: 'Forest',           bg: '#1a3a2a',  style: { background: 'linear-gradient(135deg, #1a3a2a, #2d6a4f)' } },
-  beach:      { name: 'Beach',            bg: '#e0f7fa',  style: { background: 'linear-gradient(160deg, #87ceeb, #f4e0b0)' } },
-  snow:       { name: 'Snow',             bg: '#e8f4fd',  style: { background: 'linear-gradient(160deg, #e8f4fd, #dbeafe)' } },
-  sunset:     { name: 'Sunset',           bg: '#fff3cd',  style: { background: 'linear-gradient(160deg, #ff6b35, #f7c59f, #ffd700)' } },
-  mountains:  { name: 'Denver Mountains', bg: '#1a3a4a',  style: { background: 'linear-gradient(160deg, #1a3a4a, #2c5f7a, #87ceeb)' } },
+  // ── Classic & Clean ───────────────────────────────────────────────────────
+  classic:        { name: 'Pure White',       category: 'Classic',  style: { background: '#ffffff' } },
+  'soft-cream':   { name: 'Soft Cream',       category: 'Classic',  style: { background: '#fffdf5' } },
+  'light-gray':   { name: 'Light Gray',       category: 'Classic',  style: { background: '#f3f4f6' } },
+  midnight:       { name: 'Midnight',         category: 'Classic',  style: { background: '#0f172a' } },
+  // ── Solid Colors ─────────────────────────────────────────────────────────
+  'solid-forest': { name: 'Forest Green',     category: 'Solid',    style: { background: '#166534' } },
+  'solid-ocean':  { name: 'Ocean Blue',       category: 'Solid',    style: { background: '#1e40af' } },
+  'solid-purple': { name: 'Purple',           category: 'Solid',    style: { background: '#7c3aed' } },
+  'solid-coral':  { name: 'Coral Pink',       category: 'Solid',    style: { background: '#f43f5e' } },
+  'solid-golden': { name: 'Golden Yellow',    category: 'Solid',    style: { background: '#d97706' } },
+  'solid-cherry': { name: 'Cherry Red',       category: 'Solid',    style: { background: '#dc2626' } },
+  'solid-sky':    { name: 'Sky Blue',         category: 'Solid',    style: { background: '#0ea5e9' } },
+  'solid-sage':   { name: 'Sage Green',       category: 'Solid',    style: { background: '#6b8f71' } },
+  // ── Gradients (Lisa Frank inspired) ───────────────────────────────────────
+  rainbow:        { name: 'Rainbow',          category: 'Gradient', style: { background: 'linear-gradient(160deg, #ff6b6b, #ffd93d, #6bcf7f, #4ecdc4, #a29bfe)' } },
+  sunset:         { name: 'Warm Sunset',      category: 'Gradient', style: { background: 'linear-gradient(160deg, #ff6b35, #f7c59f, #ffd700)' } },
+  galaxy:         { name: 'Galaxy',           category: 'Gradient', style: { background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' } },
+  beach:          { name: 'Beach',            category: 'Gradient', style: { background: 'linear-gradient(160deg, #87ceeb, #f4e0b0)' } },
+  'cotton-candy': { name: 'Cotton Candy',     category: 'Gradient', style: { background: 'linear-gradient(160deg, #f9a8d4, #c4b5fd, #a5f3fc)' } },
+  aurora:         { name: 'Aurora',           category: 'Gradient', style: { background: 'linear-gradient(160deg, #10b981, #8b5cf6, #ec4899)' } },
+  'neon-lights':  { name: 'Neon Lights',      category: 'Gradient', style: { background: 'linear-gradient(160deg, #ec4899, #8b5cf6, #06b6d4)' } },
+  'golden-hour':  { name: 'Golden Hour',      category: 'Gradient', style: { background: 'linear-gradient(160deg, #fde047, #f97316, #ec4899)' } },
+  watermelon:     { name: 'Watermelon',       category: 'Gradient', style: { background: 'linear-gradient(160deg, #22c55e, #86efac, #fb7185)' } },
+  mermaid:        { name: 'Mermaid',          category: 'Gradient', style: { background: 'linear-gradient(160deg, #14b8a6, #8b5cf6, #ec4899)' } },
+  'ocean-deep':   { name: 'Ocean Deep',       category: 'Gradient', style: { background: 'linear-gradient(160deg, #0d9488, #0369a1, #1e1b4b)' } },
+  // ── Nature & Outdoors ─────────────────────────────────────────────────────
+  mountains:      { name: 'Denver Mountains', category: 'Nature',   style: { background: 'linear-gradient(160deg, #1a3a4a, #2c5f7a, #87ceeb)' } },
+  forest:         { name: 'Pine Forest',      category: 'Nature',   style: { background: 'linear-gradient(135deg, #052e16, #14532d, #166534)' } },
+  snow:           { name: 'Snowy Peaks',      category: 'Nature',   style: { background: 'linear-gradient(160deg, #bfdbfe, #e0f2fe, #f8fafc)' } },
+  'mountain-sunset':{ name: 'Colorado Sunset',category: 'Nature',   style: { background: 'linear-gradient(160deg, #1a1a4a, #6b21a8, #ea580c, #fde68a)' } },
+  'desert-sand':  { name: 'Desert Sand',      category: 'Nature',   style: { background: 'linear-gradient(160deg, #fde68a, #d97706, #92400e)' } },
+  wildflower:     { name: 'Wildflower Meadow',category: 'Nature',   style: { background: 'linear-gradient(160deg, #166534, #4ade80, #c084fc)' } },
+  'golden-wheat': { name: 'Golden Wheat',     category: 'Nature',   style: { background: 'linear-gradient(160deg, #fef9c3, #fde68a, #f59e0b)' } },
+  // ── Fun & Expressive ─────────────────────────────────────────────────────
+  camo:           { name: 'Camo',             category: 'Fun',      style: { backgroundColor: '#4b5320', backgroundImage: 'radial-gradient(ellipse 55% 40% at 20% 30%, #2d3b22 0%, transparent 100%), radial-gradient(ellipse 50% 35% at 72% 65%, #3c4d2f 0%, transparent 100%), radial-gradient(ellipse 40% 30% at 50% 82%, #1e2b15 0%, transparent 100%), radial-gradient(ellipse 45% 38% at 82% 25%, #5a6b48 0%, transparent 100%)' } },
+  'pink-camo':    { name: 'Pink Camo',        category: 'Fun',      style: { backgroundColor: '#e879a0', backgroundImage: 'radial-gradient(ellipse 55% 40% at 20% 30%, #be185d 0%, transparent 100%), radial-gradient(ellipse 50% 35% at 72% 65%, #fce7f3 0%, transparent 100%), radial-gradient(ellipse 40% 30% at 50% 82%, #9d174d 0%, transparent 100%), radial-gradient(ellipse 45% 38% at 82% 25%, #fbcfe8 0%, transparent 100%)' } },
+  'digital-camo': { name: 'Digital Camo',     category: 'Fun',      style: { backgroundColor: '#6b7280', backgroundImage: 'radial-gradient(ellipse 55% 40% at 25% 35%, #374151 0%, transparent 100%), radial-gradient(ellipse 50% 35% at 65% 55%, #9ca3af 0%, transparent 100%), radial-gradient(ellipse 40% 30% at 45% 75%, #1f2937 0%, transparent 100%), radial-gradient(ellipse 45% 38% at 80% 25%, #d1d5db 0%, transparent 100%)' } },
+  'tie-dye':      { name: 'Tie Dye',          category: 'Fun',      style: { background: 'conic-gradient(from 0deg at 50% 50%, #ff6b6b 0deg, #ffd93d 51deg, #6bcf7f 102deg, #4ecdc4 153deg, #a29bfe 204deg, #f472b6 255deg, #ff6b6b 306deg, #ffd93d 360deg)' } },
+  'red-plaid':    { name: 'Red Plaid',        category: 'Fun',      style: { backgroundColor: '#f7f0f0', backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 11px, rgba(160,20,20,0.38) 11px, rgba(160,20,20,0.38) 13px, transparent 13px, transparent 26px, rgba(160,20,20,0.16) 26px, rgba(160,20,20,0.16) 40px), repeating-linear-gradient(90deg, transparent, transparent 11px, rgba(160,20,20,0.38) 11px, rgba(160,20,20,0.38) 13px, transparent 13px, transparent 26px, rgba(160,20,20,0.16) 26px, rgba(160,20,20,0.16) 40px)' } },
+  'blue-plaid':   { name: 'Blue Plaid',       category: 'Fun',      style: { backgroundColor: '#f0f4ff', backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 11px, rgba(30,64,175,0.38) 11px, rgba(30,64,175,0.38) 13px, transparent 13px, transparent 26px, rgba(30,64,175,0.16) 26px, rgba(30,64,175,0.16) 40px), repeating-linear-gradient(90deg, transparent, transparent 11px, rgba(30,64,175,0.38) 11px, rgba(30,64,175,0.38) 13px, transparent 13px, transparent 26px, rgba(30,64,175,0.16) 26px, rgba(30,64,175,0.16) 40px)' } },
+  'green-plaid':  { name: 'Green Plaid',      category: 'Fun',      style: { backgroundColor: '#f0f7f0', backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 11px, rgba(22,101,52,0.38) 11px, rgba(22,101,52,0.38) 13px, transparent 13px, transparent 26px, rgba(22,101,52,0.16) 26px, rgba(22,101,52,0.16) 40px), repeating-linear-gradient(90deg, transparent, transparent 11px, rgba(22,101,52,0.38) 11px, rgba(22,101,52,0.38) 13px, transparent 13px, transparent 26px, rgba(22,101,52,0.16) 26px, rgba(22,101,52,0.16) 40px)' } },
+  denim:          { name: 'Denim',            category: 'Fun',      style: { backgroundImage: 'repeating-linear-gradient(135deg, #4a7baa 0px, #4a7baa 1px, #5a8fc2 1px, #5a8fc2 6px)' } },
+  bandana:        { name: 'Bandana',          category: 'Fun',      style: { backgroundColor: '#c0392b', backgroundImage: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0, rgba(255,255,255,0.12) 2px, transparent 2px, transparent 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0, rgba(255,255,255,0.12) 2px, transparent 2px, transparent 9px)' } },
+  // ── Dog Lover Themes ──────────────────────────────────────────────────────
+  'paw-prints':   { name: 'Paw Prints',       category: 'Dog',      style: { backgroundColor: '#f0fdf8', backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70'%3E%3Cg fill='%231D9E75' fill-opacity='0.18'%3E%3Cellipse cx='30' cy='44' rx='10' ry='8'/%3E%3Ccircle cx='17' cy='30' r='5'/%3E%3Ccircle cx='26' cy='25' r='5'/%3E%3Ccircle cx='36' cy='25' r='5'/%3E%3Ccircle cx='44' cy='30' r='5'/%3E%3C/g%3E%3C/svg%3E\")", backgroundSize: '60px 70px' } },
+  bones:          { name: 'Bones',            category: 'Dog',      style: { backgroundColor: '#fffbf0', backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='42'%3E%3Cg fill='%23d97706' fill-opacity='0.18'%3E%3Crect x='17' y='18' width='36' height='7' rx='3.5'/%3E%3Ccircle cx='13' cy='16' r='6'/%3E%3Ccircle cx='13' cy='27' r='6'/%3E%3Ccircle cx='57' cy='16' r='6'/%3E%3Ccircle cx='57' cy='27' r='6'/%3E%3C/g%3E%3C/svg%3E\")", backgroundSize: '70px 42px' } },
+  'tennis-balls': { name: 'Tennis Balls',     category: 'Dog',      style: { backgroundColor: '#f7fee7', backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='18' fill='%2384cc16' fill-opacity='0.25'/%3E%3Cpath d='M15 22 Q30 12 45 22' stroke='%23fff' stroke-width='2.5' fill='none' stroke-opacity='0.5'/%3E%3Cpath d='M15 38 Q30 48 45 38' stroke='%23fff' stroke-width='2.5' fill='none' stroke-opacity='0.5'/%3E%3C/svg%3E\")", backgroundSize: '60px 60px' } },
+  'treats':       { name: 'Dog Treats',       category: 'Dog',      style: { backgroundColor: '#fdf6ec', backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70'%3E%3Cellipse cx='20' cy='18' rx='11' ry='7' fill='%23b45309' fill-opacity='0.15' transform='rotate(-30 20 18)'/%3E%3Cellipse cx='52' cy='40' rx='10' ry='6.5' fill='%23b45309' fill-opacity='0.15' transform='rotate(20 52 40)'/%3E%3Cellipse cx='30' cy='56' rx='9' ry='6' fill='%23b45309' fill-opacity='0.15' transform='rotate(-10 30 56)'/%3E%3C/svg%3E\")", backgroundSize: '70px 70px' } },
+  'park-scene':   { name: 'Dog Park',         category: 'Dog',      style: { background: 'linear-gradient(to bottom, #87ceeb 0%, #87ceeb 55%, #4ade80 55%, #22c55e 100%)' } },
+  // ── Seasonal ─────────────────────────────────────────────────────────────
+  'fall-leaves':  { name: 'Fall Leaves',      category: 'Seasonal', style: { background: 'linear-gradient(160deg, #7c2d12, #c2410c, #d97706, #fbbf24)' } },
+  'winter-snow':  { name: 'Winter',           category: 'Seasonal', style: { background: 'linear-gradient(160deg, #0c1445, #1e40af, #93c5fd)' } },
+  'spring-blooms':{ name: 'Spring Flowers',   category: 'Seasonal', style: { background: 'linear-gradient(160deg, #fce7f3, #fbcfe8, #86efac, #d9f99d)' } },
+  'summer-sun':   { name: 'Summer Sunshine',  category: 'Seasonal', style: { background: 'linear-gradient(160deg, #fef08a, #fde047, #f59e0b, #f97316)' } },
+}
+
+// ─── Profile overlay patterns ─────────────────────────────────────────────────
+// Applied as a semi-transparent layer on top of the base background
+export const profileOverlays = {
+  'paw-overlay':  { name: '🐾 Paw Prints', style: { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70'%3E%3Cg fill='%23000' fill-opacity='0.1'%3E%3Cellipse cx='30' cy='44' rx='10' ry='8'/%3E%3Ccircle cx='17' cy='30' r='5'/%3E%3Ccircle cx='26' cy='25' r='5'/%3E%3Ccircle cx='36' cy='25' r='5'/%3E%3Ccircle cx='44' cy='30' r='5'/%3E%3C/g%3E%3C/svg%3E\")", backgroundSize: '60px 70px', backgroundRepeat: 'repeat' } },
+  'bone-overlay': { name: '🦴 Tiny Bones',  style: { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='30'%3E%3Cg fill='%23000' fill-opacity='0.1'%3E%3Crect x='12' y='12' width='26' height='6' rx='3'/%3E%3Ccircle cx='9' cy='11' r='4.5'/%3E%3Ccircle cx='9' cy='20' r='4.5'/%3E%3Ccircle cx='41' cy='11' r='4.5'/%3E%3Ccircle cx='41' cy='20' r='4.5'/%3E%3C/g%3E%3C/svg%3E\")", backgroundSize: '50px 30px', backgroundRepeat: 'repeat' } },
+  'heart-overlay':{ name: '❤️ Hearts',      style: { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 32 C20 32 8 22 8 14 C8 9.6 11.6 6 16 6 C18.2 6 20 8 20 8 C20 8 21.8 6 24 6 C28.4 6 32 9.6 32 14 C32 22 20 32 20 32Z' fill='%23000' fill-opacity='0.1'/%3E%3C/svg%3E\")", backgroundSize: '40px 40px', backgroundRepeat: 'repeat' } },
+  'star-overlay': { name: '⭐ Stars',        style: { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpolygon points='20,4 24,15 36,15 27,22 30,34 20,27 10,34 13,22 4,15 16,15' fill='%23000' fill-opacity='0.1'/%3E%3C/svg%3E\")", backgroundSize: '40px 40px', backgroundRepeat: 'repeat' } },
+  'dot-overlay':  { name: '• Polka Dots',   style: { backgroundImage: 'radial-gradient(circle, rgba(0,0,0,0.12) 2.5px, transparent 2.5px)', backgroundSize: '20px 20px' } },
+  'sparkle-overlay':{ name: '✨ Sparkles',  style: { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Cg fill='%23000' fill-opacity='0.12'%3E%3Cpolygon points='25,10 26.5,22 38,25 26.5,28 25,40 23.5,28 12,25 23.5,22'/%3E%3Ccircle cx='10' cy='10' r='1.5'/%3E%3Ccircle cx='40' cy='40' r='1.5'/%3E%3Ccircle cx='40' cy='10' r='1'/%3E%3Ccircle cx='10' cy='40' r='1'/%3E%3C/g%3E%3C/svg%3E\")", backgroundSize: '50px 50px', backgroundRepeat: 'repeat' } },
 }
 
 export const accentColors = [
