@@ -4,6 +4,7 @@ import { parks, vibeConfig, myDog } from '../data/sample'
 import { useSeason } from '../context/SeasonContext'
 import { themeConfig, isDoubleBoneTuesday, isGoldenBoneDay } from '../utils/season'
 import BarksideWrapped from '../components/BarksideWrapped'
+import { useApp } from '../context/AppContext'
 
 const vibes = ['Full zoomies', 'Chill mode', 'Super social', 'Tired pup']
 const conditionOptions = ['Dry & sunny', 'A bit muddy', 'Busy today', 'Nice & quiet', 'Off-leash', 'On-leash']
@@ -51,6 +52,7 @@ function StatusBadge({ nikoLive }) {
 export default function NikoAdmin() {
   const { nikoLive, mode, setMode, manualStatus, setManualStatus, boneParkId, manualBoneParkId, setBonePark, clearBoneOverride, isGoldenBone, isDoubleBone } = useNiko()
   const { activeThemeKey, themeOverride, setThemeOverride, clearThemeOverride } = useSeason()
+  const { resetOnboarding } = useApp()
   const sched = getScheduleStatus()
   const hour = new Date().getHours()
   const autoBoneParkId = getAutoBoneParkId()
@@ -383,6 +385,21 @@ export default function NikoAdmin() {
             style={{ background: 'linear-gradient(135deg, #d4af37, #b8860b)' }}
           >
             🎁 Preview Wrapped Card
+          </button>
+        </div>
+
+        {/* Onboarding Reset */}
+        <div>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">🐾 Onboarding</p>
+          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 mb-3">
+            <p className="text-sm text-gray-300 mb-1">Reset the onboarding flow for testing.</p>
+            <p className="text-xs text-gray-500">Next app reload will show the full onboarding again.</p>
+          </div>
+          <button
+            onClick={() => { resetOnboarding(); alert('Onboarding reset! Reload the page.') }}
+            className="w-full py-3 rounded-2xl font-bold text-sm text-white bg-red-600 active:scale-95 transition-transform"
+          >
+            🔄 Reset Onboarding
           </button>
         </div>
 

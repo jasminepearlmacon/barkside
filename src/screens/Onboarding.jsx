@@ -1,0 +1,557 @@
+import { useState, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import splashBg from '../splash-bg.png'
+import nikoImg from '../niko-logo.png'
+import { parks } from '../data/sample'
+import { profileThemes, accentColors } from '../utils/season'
+import { useApp } from '../context/AppContext'
+
+const PERSONALITY_TAGS = [
+  'Playful', 'Friendly', 'Shy at first', 'High energy',
+  'Chill', 'Loves fetch', 'Water lover', 'Cuddle bug',
+  'Good with kids', 'Gentle giant', 'Zoomies expert',
+  'Social butterfly', 'Selective with dogs', 'Senior pup', 'Puppy energy',
+]
+
+const BREED_CHIPS = [
+  'Golden Retriever', 'Labrador', 'Doodle', 'German Shepherd',
+  'Husky', 'Poodle', 'Beagle', 'Corgi',
+]
+
+// Top parks for quick selection
+const FEATURED_PARKS = parks.slice(0, 14).map(p => ({ id: p.id, name: p.name }))
+
+const PLAYFAIR = { fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif" }
+
+function ProgressDots({ step, total }) {
+  return (
+    <div className="flex gap-1.5 justify-center">
+      {Array.from({ length: total }).map((_, i) => (
+        <div
+          key={i}
+          className="rounded-full transition-all duration-300"
+          style={{
+            width: i === step ? 20 : 6,
+            height: 6,
+            background: i === step ? '#F5A623' : 'rgba(255,255,255,0.35)',
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+// ─── Step 1: Welcome ─────────────────────────────────────────────────────────
+function StepWelcome({ onNext }) {
+  return (
+    <div className="flex flex-col items-center justify-end h-full pb-16 px-8 text-center">
+      <div className="mb-8">
+        <h1
+          style={{ ...PLAYFAIR, fontSize: '2.6rem', fontWeight: 700, color: '#F5A623', textShadow: '0 2px 16px rgba(0,0,0,0.5)' }}
+        >
+          Welcome to Barkside 🐾
+        </h1>
+        <p className="mt-3 text-white/80 text-base font-medium" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}>
+          Denver's dog park social network
+        </p>
+      </div>
+
+      <button
+        onClick={onNext}
+        className="w-full max-w-xs py-4 rounded-2xl font-black text-lg text-white shadow-xl active:scale-95 transition-transform"
+        style={{ background: '#F5A623' }}
+      >
+        Get started 🐾
+      </button>
+
+      <p className="mt-4 text-white/50 text-sm">Already have an account? Sign in</p>
+    </div>
+  )
+}
+
+// ─── Step 2: Add your dog ─────────────────────────────────────────────────────
+function StepAddDog({ data, onChange, onNext }) {
+  const photoInputRef = useRef(null)
+
+  const handlePhoto = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => onChange({ photo: ev.target.result })
+    reader.readAsDataURL(file)
+    e.target.value = ''
+  }
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-4">
+        <h2 className="text-xl font-black text-gray-900 mb-1">Tell us about your pup! 🐾</h2>
+        <p className="text-sm text-gray-500 mb-5">Your pup's profile on Barkside</p>
+
+        {/* Photo upload */}
+        <div className="flex justify-center mb-6">
+          <button
+            onClick={() => photoInputRef.current?.click()}
+            className="relative w-24 h-24 rounded-full border-4 border-dashed border-gray-200 flex items-center justify-center bg-gray-50 active:scale-95 transition-transform overflow-hidden"
+          >
+            {data.photo ? (
+              <img src={data.photo} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-2xl">📷</span>
+                <span className="text-[10px] text-gray-400 font-medium">Add photo</span>
+              </div>
+            )}
+          </button>
+          <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
+        </div>
+
+        {/* Name */}
+        <label className="block mb-4">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Dog's name *</span>
+          <input
+            value={data.name}
+            onChange={e => onChange({ name: e.target.value })}
+            placeholder="e.g. Buddy"
+            className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#1D9E75]/30"
+          />
+        </label>
+
+        {/* Breed */}
+        <label className="block mb-2">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Breed</span>
+          <input
+            value={data.breed}
+            onChange={e => onChange({ breed: e.target.value })}
+            placeholder="e.g. Golden Retriever"
+            className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#1D9E75]/30"
+          />
+        </label>
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {BREED_CHIPS.map(b => (
+            <button
+              key={b}
+              onClick={() => onChange({ breed: b })}
+              className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                data.breed === b ? 'border-[#1D9E75] bg-[#e8f7f2] text-[#1D9E75] font-semibold' : 'border-gray-200 text-gray-500'
+              }`}
+            >
+              {b}
+            </button>
+          ))}
+        </div>
+
+        {/* Age & Sex */}
+        <div className="flex gap-3 mb-4">
+          <label className="flex-1">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Age (years)</span>
+            <select
+              value={data.age}
+              onChange={e => onChange({ age: Number(e.target.value) })}
+              className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 outline-none"
+            >
+              {[...Array(20)].map((_, i) => (
+                <option key={i} value={i + 1}>{i + 1} yr{i > 0 ? 's' : ''}</option>
+              ))}
+            </select>
+          </label>
+          <div className="flex-1">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Sex</span>
+            <div className="flex rounded-xl overflow-hidden border border-gray-200">
+              {['male', 'female'].map(s => (
+                <button
+                  key={s}
+                  onClick={() => onChange({ sex: s })}
+                  className={`flex-1 py-3 text-sm font-semibold capitalize transition-colors ${
+                    data.sex === s ? 'bg-[#1D9E75] text-white' : 'bg-gray-100 text-gray-500'
+                  }`}
+                >
+                  {s === 'male' ? '♂ Male' : '♀ Female'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Birthday */}
+        <label className="block mb-4">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">🎂 Birthday <span className="font-normal text-gray-400">(optional)</span></span>
+          <input
+            type="date"
+            value={data.birthday}
+            onChange={e => onChange({ birthday: e.target.value })}
+            className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 outline-none"
+          />
+        </label>
+
+        {/* Gotcha Day */}
+        <label className="block mb-2">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">🏠 Gotcha Day <span className="font-normal text-gray-400">(optional)</span></span>
+          <p className="text-[11px] text-gray-400 mb-1.5">Adopted? Add your gotcha day for a yearly celebration! 🏠</p>
+          <input
+            type="date"
+            value={data.gotchaDay}
+            onChange={e => onChange({ gotchaDay: e.target.value })}
+            className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 outline-none"
+          />
+        </label>
+      </div>
+
+      <div className="px-5 py-4 border-t border-gray-100">
+        <button
+          onClick={onNext}
+          disabled={!data.name.trim()}
+          className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95 disabled:opacity-40"
+          style={{ background: '#1D9E75' }}
+        >
+          Continue →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Step 3: Personality Tags ─────────────────────────────────────────────────
+function StepPersonality({ selected, onToggle, onNext }) {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-4">
+        <h2 className="text-xl font-black text-gray-900 mb-1">What's your pup like? 🐾</h2>
+        <p className="text-sm text-gray-500 mb-5">Pick all that apply</p>
+        <div className="flex flex-wrap gap-2">
+          {PERSONALITY_TAGS.map(tag => {
+            const on = selected.includes(tag)
+            return (
+              <button
+                key={tag}
+                onClick={() => onToggle(tag)}
+                className={`px-4 py-2 rounded-full text-sm font-semibold border-2 transition-all active:scale-95 ${
+                  on
+                    ? 'border-[#1D9E75] bg-[#e8f7f2] text-[#1D9E75]'
+                    : 'border-gray-200 bg-white text-gray-600'
+                }`}
+              >
+                {on ? '✓ ' : ''}{tag}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className="px-5 py-4 border-t border-gray-100">
+        <button
+          onClick={onNext}
+          className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95"
+          style={{ background: '#1D9E75' }}
+        >
+          Continue →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Step 4: Pick Parks ───────────────────────────────────────────────────────
+function StepParks({ selected, onToggle, onNext }) {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-4">
+        <h2 className="text-xl font-black text-gray-900 mb-1">Which parks do you visit? 📍</h2>
+        <p className="text-sm text-gray-500 mb-4">Select your regular spots</p>
+        <div className="flex flex-col gap-2">
+          {FEATURED_PARKS.map(park => {
+            const on = selected.includes(park.id)
+            return (
+              <button
+                key={park.id}
+                onClick={() => onToggle(park.id)}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl border-2 text-left transition-all active:scale-[0.98] ${
+                  on ? 'border-[#1D9E75] bg-[#e8f7f2]' : 'border-gray-100 bg-white'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${on ? 'bg-[#1D9E75]' : 'bg-gray-100'}`}>
+                  <span className="text-base">{on ? '✓' : '🌳'}</span>
+                </div>
+                <span className={`text-sm font-semibold ${on ? 'text-[#1D9E75]' : 'text-gray-800'}`}>{park.name}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className="px-5 py-4 border-t border-gray-100">
+        <button
+          onClick={onNext}
+          className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95"
+          style={{ background: '#1D9E75' }}
+        >
+          Continue →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Step 5: Customize Profile ────────────────────────────────────────────────
+const PROFILE_EMOJIS = ['🐾', '⭐', '🏅', '🦴', '🌀', '💛', '🔥', '👑', '🎯', '💎']
+
+function StepCustomize({ data, onChange, onNext }) {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-4">
+        <h2 className="text-xl font-black text-gray-900 mb-1">Make it yours! 🎨</h2>
+        <p className="text-sm text-gray-500 mb-5">Customize how your profile looks</p>
+
+        {/* Profile emoji */}
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Emoji</p>
+        <div className="flex flex-wrap gap-2 mb-5">
+          {PROFILE_EMOJIS.map(e => (
+            <button
+              key={e}
+              onClick={() => onChange({ profileEmoji: data.profileEmoji === e ? null : e })}
+              className={`text-xl p-2.5 rounded-xl border-2 transition-all ${data.profileEmoji === e ? 'border-[#1D9E75] bg-[#e8f7f2]' : 'border-gray-100'}`}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
+
+        {/* Accent color */}
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Accent Color</p>
+        <div className="flex gap-3 flex-wrap mb-5">
+          {accentColors.map(c => (
+            <button
+              key={c.value}
+              onClick={() => onChange({ accentColor: c.value })}
+              className="w-9 h-9 rounded-full border-4 transition-all"
+              style={{
+                background: c.value,
+                borderColor: data.accentColor === c.value ? '#111' : 'white',
+                transform: data.accentColor === c.value ? 'scale(1.15)' : 'scale(1)',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.15)',
+              }}
+              title={c.name}
+            />
+          ))}
+        </div>
+
+        {/* Background theme */}
+        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Profile Background</p>
+        <div className="grid grid-cols-5 gap-2">
+          {Object.entries(profileThemes).map(([key, t]) => (
+            <button
+              key={key}
+              onClick={() => onChange({ theme: key })}
+              className="h-12 rounded-xl border-2 transition-all"
+              style={{
+                ...(t.style || { background: t.bg }),
+                borderColor: data.theme === key ? '#1D9E75' : 'transparent',
+                transform: data.theme === key ? 'scale(1.08)' : 'scale(1)',
+              }}
+              title={t.name}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="px-5 py-4 border-t border-gray-100">
+        <button
+          onClick={onNext}
+          className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95"
+          style={{ background: '#1D9E75' }}
+        >
+          Continue →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Step 6: Meet Niko ────────────────────────────────────────────────────────
+const NIKO_PERSONALITY = [
+  "Denver's OG pup", 'Welcomes everyone', 'Mini husky energy',
+  'Snow obsessed', 'Photogenic',
+]
+
+function StepMeetNiko({ dogName, onFinish }) {
+  const [confetti, setConfetti] = useState(false)
+
+  const handleFinish = () => {
+    setConfetti(true)
+    setTimeout(onFinish, 800)
+  }
+
+  return (
+    <div className="flex flex-col items-center h-full px-6 pt-4 pb-8 text-center overflow-y-auto">
+      {/* Niko photo */}
+      <div className="relative mb-4">
+        <div className="w-28 h-28 rounded-full border-4 border-yellow-300 overflow-hidden shadow-xl">
+          <img src={nikoImg} alt="Niko" className="w-full h-full object-cover" />
+        </div>
+        <div className="absolute -bottom-1 -right-1 w-9 h-9 bg-yellow-400 rounded-full flex items-center justify-center text-lg border-2 border-white shadow">
+          ⭐
+        </div>
+      </div>
+
+      <h2 className="text-2xl font-black text-gray-900 mb-2">Meet Niko 🐾</h2>
+      <p className="text-sm text-gray-600 leading-relaxed mb-3">
+        Niko is Barkside's founding pup and Denver's most beloved park explorer.
+      </p>
+      <p className="text-sm text-gray-600 leading-relaxed mb-4">
+        He's automatically your dog's first friend — just like Tom on MySpace 😄
+      </p>
+
+      {/* Niko personality tags */}
+      <div className="flex flex-wrap justify-center gap-1.5 mb-5">
+        {NIKO_PERSONALITY.map(tag => (
+          <span key={tag} className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#e8f7f2] text-[#1D9E75] border border-[#c3e9da]">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      {/* Best Friends announcement */}
+      <div className={`w-full py-4 px-5 rounded-2xl bg-yellow-50 border-2 border-yellow-200 mb-6 transition-all duration-500 ${confetti ? 'scale-105' : 'scale-100'}`}>
+        <div className="text-3xl mb-2">{confetti ? '🎉' : '💛'}</div>
+        <p className="font-black text-gray-900 text-base">
+          Niko is now {dogName || 'your pup'}'s Best Friend! 💛
+        </p>
+        <p className="text-xs text-gray-500 mt-1">The beginning of a beautiful Denver friendship</p>
+      </div>
+
+      <button
+        onClick={handleFinish}
+        className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95"
+        style={{ background: '#1D9E75' }}
+      >
+        Start exploring! 🐾
+      </button>
+    </div>
+  )
+}
+
+// ─── Main Onboarding component ────────────────────────────────────────────────
+const STEPS = ['welcome', 'dog', 'personality', 'parks', 'customize', 'niko']
+
+export default function Onboarding() {
+  const { completeOnboarding, setDogPhoto, setProfileCustomization } = useApp()
+  const navigate = useNavigate()
+  const [step, setStep] = useState(0)
+
+  // Dog data
+  const [dogData, setDogData] = useState({
+    name: '', breed: '', age: 1, sex: 'male',
+    birthday: '', gotchaDay: '', photo: null,
+  })
+  const [personality, setPersonality] = useState([])
+  const [selectedParks, setSelectedParks] = useState([])
+  const [customization, setCustomization] = useState({
+    profileEmoji: null, accentColor: '#1D9E75', theme: 'classic',
+  })
+
+  const updateDog = (patch) => setDogData(prev => ({ ...prev, ...patch }))
+  const updateCustom = (patch) => setCustomization(prev => ({ ...prev, ...patch }))
+
+  const togglePersonality = (tag) =>
+    setPersonality(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag])
+
+  const togglePark = (id) =>
+    setSelectedParks(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id])
+
+  const next = () => setStep(s => Math.min(s + 1, STEPS.length - 1))
+
+  const finish = () => {
+    // Build the dog profile
+    const birthdayMD = dogData.birthday
+      ? `${String(new Date(dogData.birthday).getMonth() + 1).padStart(2, '0')}-${String(new Date(dogData.birthday).getDate() + 1).padStart(2, '0')}`
+      : null
+    const gotchaMD = dogData.gotchaDay
+      ? `${String(new Date(dogData.gotchaDay).getMonth() + 1).padStart(2, '0')}-${String(new Date(dogData.gotchaDay).getDate() + 1).padStart(2, '0')}`
+      : null
+
+    const profile = {
+      name: dogData.name.trim() || 'My Dog',
+      breed: dogData.breed.trim() || 'Mixed breed',
+      age: dogData.age,
+      sex: dogData.sex,
+      birthday: birthdayMD,
+      gotchaDay: gotchaMD,
+      personality: personality.map(label => ({ label, type: 'positive' })),
+      homeParkIds: selectedParks,
+      profileEmoji: customization.profileEmoji,
+      accentColor: customization.accentColor,
+      theme: customization.theme,
+    }
+
+    completeOnboarding(profile)
+
+    // Apply photo and customizations to the existing systems
+    if (dogData.photo) {
+      setDogPhoto('me', dogData.photo)
+    }
+    setProfileCustomization('me', {
+      profileEmoji: customization.profileEmoji,
+      accentColor: customization.accentColor,
+      theme: customization.theme,
+    })
+
+    navigate('/home', { replace: true })
+  }
+
+  const isWelcome = step === 0
+  const isNiko = step === STEPS.length - 1
+  const showBg = isWelcome || isNiko
+
+  return (
+    <div
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-gray-200"
+    >
+      <div
+        className="w-full max-w-[390px] flex flex-col relative overflow-hidden"
+        style={{ height: '100dvh' }}
+      >
+        {/* Background image on welcome and niko steps */}
+        {showBg && (
+          <img
+            src={splashBg}
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover"
+            draggable="false"
+          />
+        )}
+
+        {/* White card for form steps */}
+        {!showBg && (
+          <div className="absolute inset-0 bg-gray-50" />
+        )}
+
+        {/* Content */}
+        <div className="relative z-10 flex flex-col h-full">
+          {/* Header (non-welcome steps) */}
+          {!isWelcome && (
+            <div className={`px-5 pt-4 pb-3 ${isNiko ? '' : 'bg-white border-b border-gray-100'}`}>
+              {!isNiko && (
+                <div className="flex items-center justify-between mb-3">
+                  {step > 1 ? (
+                    <button onClick={() => setStep(s => s - 1)} className="text-gray-400 text-sm font-medium p-1">
+                      ← Back
+                    </button>
+                  ) : <div />}
+                  <span className="text-xs text-gray-400 font-medium">{step} of {STEPS.length - 2}</span>
+                </div>
+              )}
+              <ProgressDots step={step - 1} total={STEPS.length - 1} />
+            </div>
+          )}
+
+          {/* Step content */}
+          <div className="flex-1 overflow-hidden flex flex-col">
+            {step === 0 && <StepWelcome onNext={next} />}
+            {step === 1 && <StepAddDog data={dogData} onChange={updateDog} onNext={next} />}
+            {step === 2 && <StepPersonality selected={personality} onToggle={togglePersonality} onNext={next} />}
+            {step === 3 && <StepParks selected={selectedParks} onToggle={togglePark} onNext={next} />}
+            {step === 4 && <StepCustomize data={customization} onChange={updateCustom} onNext={next} />}
+            {step === 5 && <StepMeetNiko dogName={dogData.name} onFinish={finish} />}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

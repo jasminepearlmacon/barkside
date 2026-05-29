@@ -28,6 +28,66 @@ const MOOD_PRESETS = [
   'living my best life 🐾',
 ]
 
+const VIBE_EMOJI = {
+  'Full zoomies': '⚡',
+  'Chill mode':   '😌',
+  'Super social': '🐾',
+  'Tired pup':    '💤',
+}
+
+function formatHistoryDate(dateStr) {
+  const d = new Date(dateStr)
+  const now = new Date()
+  const diffDays = Math.floor((now - d) / 86400000)
+  if (diffDays === 0) return 'Today'
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays < 7) return `${diffDays}d ago`
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function ParkHistorySection({ dog }) {
+  const navigate = useNavigate()
+  const history = dog.parkHistory ?? []
+
+  return (
+    <div className="bg-white mt-3 px-4 py-4">
+      <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Park history 📍</h3>
+      {history.length === 0 ? (
+        <div className="flex flex-col items-center py-6 text-center">
+          <span className="text-3xl mb-2">🐾</span>
+          <p className="text-sm font-semibold text-gray-600">No park visits yet</p>
+          <p className="text-xs text-gray-400 mt-1">Get out there! 🐾</p>
+        </div>
+      ) : (
+        <div className="flex flex-col divide-y divide-gray-50">
+          {history.map((entry, idx) => {
+            const park = parks.find(p => p.id === entry.parkId)
+            if (!park) return null
+            return (
+              <button
+                key={idx}
+                onClick={() => navigate(`/map?park=${entry.parkId}`)}
+                className="flex items-center gap-3 py-2.5 text-left active:bg-gray-50 transition-colors"
+              >
+                <div className="w-9 h-9 rounded-xl bg-[#e8f7f2] flex items-center justify-center flex-shrink-0 text-base">
+                  {VIBE_EMOJI[entry.vibe] ?? '🐾'}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-800 truncate">{park.name}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {entry.vibe} · {entry.dogCount} dog{entry.dogCount !== 1 ? 's' : ''}
+                  </p>
+                </div>
+                <span className="text-xs text-gray-400 flex-shrink-0">{formatHistoryDate(entry.date)}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -564,6 +624,9 @@ export default function DogProfile() {
           </p>
         </div>
       )}
+
+      {/* Park History */}
+      <ParkHistorySection dog={dog} />
 
       {showLostModal && (
         <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />

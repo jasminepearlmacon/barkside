@@ -67,6 +67,9 @@ export const nikoBase = {
     { park: 'Washington Park', frequency: 'Sometimes' },
   ],
   friends: [],
+  parkHistory: [
+    { parkId: 'barnum', date: '2026-05-12', vibe: 'Full zoomies', dogCount: 16 },
+  ],
   // Dynamic fields — overridden by NikoContext at runtime
   status: 'not-out',
   park: null,
@@ -133,6 +136,16 @@ export const followedDogs = [
     hangouts: [{ park: 'Fuller Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Sam', phone: '720-555-0101' },
+    parkHistory: [
+      { parkId: 'fuller',  date: '2026-05-16', vibe: 'Full zoomies', dogCount: 14 },
+      { parkId: 'fuller',  date: '2026-05-10', vibe: 'Super social',  dogCount: 9  },
+      { parkId: 'barnum',  date: '2026-05-04', vibe: 'Chill mode',    dogCount: 6  },
+      { parkId: 'fuller',  date: '2026-04-28', vibe: 'Full zoomies', dogCount: 18 },
+      { parkId: 'fuller',  date: '2026-04-21', vibe: 'Super social',  dogCount: 11 },
+      { parkId: 'fuller',  date: '2026-04-13', vibe: 'Chill mode',    dogCount: 7  },
+      { parkId: 'barnum',  date: '2026-04-06', vibe: 'Full zoomies', dogCount: 12 },
+      { parkId: 'fuller',  date: '2026-03-29', vibe: 'Super social',  dogCount: 15 },
+    ],
   },
   {
     id: 'bear',
@@ -163,6 +176,15 @@ export const followedDogs = [
     hangouts: [{ park: 'Fuller Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Chris', phone: '720-555-0103' },
+    parkHistory: [
+      { parkId: 'fuller',  date: '2026-05-17', vibe: 'Chill mode',    dogCount: 10 },
+      { parkId: 'fuller',  date: '2026-05-12', vibe: 'Chill mode',    dogCount: 8  },
+      { parkId: 'fuller',  date: '2026-05-05', vibe: 'Super social',  dogCount: 12 },
+      { parkId: 'fuller',  date: '2026-04-29', vibe: 'Chill mode',    dogCount: 9  },
+      { parkId: 'wash',    date: '2026-04-22', vibe: 'Chill mode',    dogCount: 6  },
+      { parkId: 'fuller',  date: '2026-04-14', vibe: 'Chill mode',    dogCount: 11 },
+      { parkId: 'fuller',  date: '2026-04-07', vibe: 'Super social',  dogCount: 14 },
+    ],
   },
   {
     id: 'ranger',
@@ -192,6 +214,14 @@ export const followedDogs = [
     hangouts: [{ park: 'Fuller Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Jordan', phone: '720-555-0104' },
+    parkHistory: [
+      { parkId: 'fuller',  date: '2026-05-15', vibe: 'Full zoomies', dogCount: 13 },
+      { parkId: 'fuller',  date: '2026-05-07', vibe: 'Full zoomies', dogCount: 11 },
+      { parkId: 'fuller',  date: '2026-04-30', vibe: 'Super social',  dogCount: 16 },
+      { parkId: 'barnum',  date: '2026-04-20', vibe: 'Full zoomies', dogCount: 8  },
+      { parkId: 'fuller',  date: '2026-04-10', vibe: 'Full zoomies', dogCount: 14 },
+      { parkId: 'fuller',  date: '2026-03-28', vibe: 'Chill mode',    dogCount: 7  },
+    ],
   },
   {
     id: 'maple',
@@ -222,6 +252,13 @@ export const followedDogs = [
     hangouts: [{ park: 'Fuller Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Taylor', phone: '720-555-0105' },
+    parkHistory: [
+      { parkId: 'fuller',  date: '2026-05-18', vibe: 'Super social',  dogCount: 15 },
+      { parkId: 'fuller',  date: '2026-05-10', vibe: 'Full zoomies', dogCount: 12 },
+      { parkId: 'barnum',  date: '2026-05-02', vibe: 'Super social',  dogCount: 9  },
+      { parkId: 'fuller',  date: '2026-04-24', vibe: 'Super social',  dogCount: 18 },
+      { parkId: 'fuller',  date: '2026-04-15', vibe: 'Full zoomies', dogCount: 13 },
+    ],
   },
   {
     id: 'zoe',
@@ -251,6 +288,14 @@ export const followedDogs = [
     hangouts: [{ park: 'Fuller Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Riley', phone: '720-555-0106' },
+    parkHistory: [
+      { parkId: 'fuller',   date: '2026-05-17', vibe: 'Tired pup',    dogCount: 10 },
+      { parkId: 'fuller',   date: '2026-05-09', vibe: 'Super social', dogCount: 8  },
+      { parkId: 'barnum',   date: '2026-05-01', vibe: 'Chill mode',   dogCount: 7  },
+      { parkId: 'fuller',   date: '2026-04-25', vibe: 'Tired pup',    dogCount: 12 },
+      { parkId: 'berkeley', date: '2026-04-18', vibe: 'Super social', dogCount: 9  },
+      { parkId: 'fuller',   date: '2026-04-10', vibe: 'Chill mode',   dogCount: 11 },
+    ],
   },
   // ── Luna at Barnum — hit 100 visits today! ────────────────────────────────
   {
@@ -282,6 +327,16 @@ export const followedDogs = [
     hangouts: [{ park: 'Barnum Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Alex', phone: '720-555-0102' },
+    parkHistory: [
+      { parkId: 'barnum',  date: '2026-05-18', vibe: 'Super social',  dogCount: 14 },
+      { parkId: 'barnum',  date: '2026-05-11', vibe: 'Full zoomies', dogCount: 10 },
+      { parkId: 'cherry',  date: '2026-05-04', vibe: 'Super social',  dogCount: 22 },
+      { parkId: 'barnum',  date: '2026-04-27', vibe: 'Super social',  dogCount: 16 },
+      { parkId: 'barnum',  date: '2026-04-19', vibe: 'Chill mode',    dogCount: 8  },
+      { parkId: 'fuller',  date: '2026-04-11', vibe: 'Super social',  dogCount: 13 },
+      { parkId: 'barnum',  date: '2026-04-05', vibe: 'Full zoomies', dogCount: 17 },
+      { parkId: 'barnum',  date: '2026-03-29', vibe: 'Super social',  dogCount: 12 },
+    ],
   },
   // ── Rocky — BIRTHDAY TODAY 🎂 ─────────────────────────────────────────────
   {
@@ -309,6 +364,15 @@ export const followedDogs = [
     hangouts: [{ park: 'Washington Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Morgan', phone: '720-555-0107' },
+    parkHistory: [
+      { parkId: 'wash',   date: '2026-05-14', vibe: 'Full zoomies', dogCount: 20 },
+      { parkId: 'wash',   date: '2026-05-07', vibe: 'Full zoomies', dogCount: 18 },
+      { parkId: 'fuller', date: '2026-04-30', vibe: 'Full zoomies', dogCount: 15 },
+      { parkId: 'wash',   date: '2026-04-23', vibe: 'Chill mode',   dogCount: 14 },
+      { parkId: 'wash',   date: '2026-04-16', vibe: 'Full zoomies', dogCount: 22 },
+      { parkId: 'cherry', date: '2026-04-09', vibe: 'Full zoomies', dogCount: 30 },
+      { parkId: 'wash',   date: '2026-04-02', vibe: 'Chill mode',   dogCount: 16 },
+    ],
   },
   // ── Daisy — GOTCHA DAY TODAY 🏠 ───────────────────────────────────────────
   {
@@ -336,6 +400,16 @@ export const followedDogs = [
     hangouts: [{ park: 'Berkeley Dog Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Casey', phone: '720-555-0108' },
+    parkHistory: [
+      { parkId: 'berkeley', date: '2026-05-16', vibe: 'Full zoomies', dogCount: 11 },
+      { parkId: 'berkeley', date: '2026-05-09', vibe: 'Super social',  dogCount: 9  },
+      { parkId: 'fuller',   date: '2026-05-02', vibe: 'Full zoomies', dogCount: 14 },
+      { parkId: 'berkeley', date: '2026-04-26', vibe: 'Chill mode',    dogCount: 7  },
+      { parkId: 'berkeley', date: '2026-04-19', vibe: 'Full zoomies', dogCount: 12 },
+      { parkId: 'barnum',   date: '2026-04-12', vibe: 'Super social',  dogCount: 10 },
+      { parkId: 'berkeley', date: '2026-04-05', vibe: 'Full zoomies', dogCount: 9  },
+      { parkId: 'berkeley', date: '2026-03-29', vibe: 'Chill mode',    dogCount: 8  },
+    ],
   },
   // ── Max — recently out ───────────────────────────────────────────────────
   {
@@ -365,6 +439,18 @@ export const followedDogs = [
     hangouts: [{ park: 'Washington Park', frequency: 'Regular' }],
     friends: [],
     ownerContact: { name: 'Pat', phone: '720-555-0109' },
+    parkHistory: [
+      { parkId: 'wash',      date: '2026-05-16', vibe: 'Super social',  dogCount: 23 },
+      { parkId: 'wash',      date: '2026-05-09', vibe: 'Chill mode',    dogCount: 17 },
+      { parkId: 'cherry',    date: '2026-05-02', vibe: 'Super social',  dogCount: 35 },
+      { parkId: 'wash',      date: '2026-04-25', vibe: 'Super social',  dogCount: 21 },
+      { parkId: 'wash',      date: '2026-04-18', vibe: 'Chill mode',    dogCount: 14 },
+      { parkId: 'fuller',    date: '2026-04-11', vibe: 'Super social',  dogCount: 18 },
+      { parkId: 'wash',      date: '2026-04-04', vibe: 'Full zoomies', dogCount: 25 },
+      { parkId: 'belleview', date: '2026-03-28', vibe: 'Chill mode',    dogCount: 9  },
+      { parkId: 'wash',      date: '2026-03-21', vibe: 'Super social',  dogCount: 19 },
+      { parkId: 'wash',      date: '2026-03-14', vibe: 'Chill mode',    dogCount: 13 },
+    ],
   },
   // ── Charlie — recently out, just earned first-visit badge ────────────────
   {
@@ -395,6 +481,9 @@ export const followedDogs = [
     hangouts: [{ park: 'Berkeley Dog Park', frequency: 'Sometimes' }],
     friends: [],
     ownerContact: { name: 'Drew', phone: '720-555-0110' },
+    parkHistory: [
+      { parkId: 'berkeley', date: '2026-05-14', vibe: 'Chill mode', dogCount: 8 },
+    ],
   },
 ]
 

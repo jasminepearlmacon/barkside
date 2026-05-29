@@ -68,6 +68,14 @@ export function AppProvider({ children }) {
   // firstPupOfYear: { [year]: dogId } — only one per year ever
   const [firstPupOfYear, setFirstPupOfYear] = useState(() => loadStorage()?.firstPupOfYear ?? {})
 
+  // Onboarding
+  const [onboardingComplete, setOnboardingComplete] = useState(() => {
+    try { return loadStorage()?.onboardingComplete ?? false } catch { return false }
+  })
+  const [myDogProfile, setMyDogProfileRaw] = useState(() => {
+    try { return loadStorage()?.myDogProfile ?? null } catch { return null }
+  })
+
   const persist = useCallback((patch) => {
     try {
       const current = loadStorage() ?? {}
@@ -77,6 +85,18 @@ export function AppProvider({ children }) {
 
   // notifReadIds: Set of notification IDs the user has read
   const [notifReadIds, setNotifReadIds] = useState(() => new Set(loadStorage()?.notifReadIds ?? []))
+
+  const completeOnboarding = useCallback((dogProfile) => {
+    setOnboardingComplete(true)
+    setMyDogProfileRaw(dogProfile)
+    persist({ onboardingComplete: true, myDogProfile: dogProfile })
+  }, [persist])
+
+  const resetOnboarding = useCallback(() => {
+    setOnboardingComplete(false)
+    setMyDogProfileRaw(null)
+    persist({ onboardingComplete: false, myDogProfile: null })
+  }, [persist])
 
   const markNotifRead = useCallback((id) => {
     setNotifReadIds(prev => {
@@ -301,6 +321,7 @@ export function AppProvider({ children }) {
       coCheckins, recordCoCheckin, getFriendship, getFriendsForLife,
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
       notifReadIds, markNotifRead, markAllNotifsRead,
+      onboardingComplete, myDogProfile, completeOnboarding, resetOnboarding,
     }}>
       {children}
     </AppContext.Provider>

@@ -13,7 +13,9 @@ import Dogs from './screens/Dogs'
 import Me from './screens/Me'
 import NikoAdmin from './screens/NikoAdmin'
 import Notifications from './screens/Notifications'
+import Onboarding from './screens/Onboarding'
 import Splash from './screens/Splash'
+import { useApp } from './context/AppContext'
 
 function Shell() {
   const { pathname } = useLocation()
@@ -40,6 +42,20 @@ function Shell() {
   )
 }
 
+function AppInner({ splashMounted, splashVisible }) {
+  const { onboardingComplete } = useApp()
+
+  return (
+    <>
+      <div className="min-h-screen bg-gray-200 flex justify-center">
+        <Shell />
+      </div>
+      {splashMounted && <Splash visible={splashVisible} />}
+      {!onboardingComplete && <Onboarding />}
+    </>
+  )
+}
+
 export default function App() {
   const [splashVisible, setSplashVisible] = useState(true)
   const [splashMounted, setSplashMounted] = useState(true)
@@ -56,10 +72,7 @@ export default function App() {
       <SeasonProvider>
       <NikoProvider>
         <AppProvider>
-          <div className="min-h-screen bg-gray-200 flex justify-center">
-            <Shell />
-          </div>
-          {splashMounted && <Splash visible={splashVisible} />}
+          <AppInner splashMounted={splashMounted} splashVisible={splashVisible} />
         </AppProvider>
       </NikoProvider>
       </SeasonProvider>
