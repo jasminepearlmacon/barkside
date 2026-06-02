@@ -449,19 +449,9 @@ function StepMeetNiko({ dogName, onFinish }) {
         </div>
       </div>
 
-      {/* Niko identity — make clear this is THE SITE'S Niko */}
-      <div className="mb-1 flex items-center gap-1.5 justify-center">
-        <span className="text-[11px] font-black text-yellow-600 uppercase tracking-widest bg-yellow-50 px-2 py-0.5 rounded-full border border-yellow-200">
-          Barkside's Founding Pup
-        </span>
-      </div>
       <h2 className="text-2xl font-black text-gray-900 mb-2">Meet Niko 🐾</h2>
-      <p className="text-sm text-gray-600 leading-relaxed mb-2">
-        Niko is the face of Barkside — Denver's most beloved park explorer and the pup who started it all.
-      </p>
-      <p className="text-sm text-gray-600 leading-relaxed mb-4">
-        Every dog who joins Barkside gets Niko as their first friend automatically.
-        Think of him as the Tom of MySpace, but way cuter 😄
+      <p className="text-sm text-gray-500 leading-relaxed mb-4">
+        Denver's founding park pup. He's automatically your dog's first friend.
       </p>
 
       {/* Niko personality tags */}
@@ -477,11 +467,9 @@ function StepMeetNiko({ dogName, onFinish }) {
       <div className={`w-full py-4 px-5 rounded-2xl bg-yellow-50 border-2 border-yellow-200 mb-6 transition-all duration-500 ${confetti ? 'scale-105' : 'scale-100'}`}>
         <div className="text-3xl mb-2">{confetti ? '🎉' : '💛'}</div>
         <p className="font-black text-gray-900 text-base">
-          Welcome to Barkside, {pupLabel}! 💛
+          {pupLabel} & Niko are now friends 💛
         </p>
-        <p className="text-xs text-gray-500 mt-1">
-          Niko is {pupLabel}'s first Denver pal — the beginning of something great 🐾
-        </p>
+        <p className="text-xs text-gray-500 mt-1">First of many Denver park days together 🐾</p>
       </div>
 
       <button
