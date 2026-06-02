@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import { SearchIcon } from '../components/Icons'
 import { followedDogs, suggestedDogs, myDog, vibeConfig } from '../data/sample'
 import { useNiko } from '../context/NikoContext'
+import { useApp } from '../context/AppContext'
 
 const filterTabs = ['All pals', 'At park now', 'Out today']
 
@@ -84,10 +85,16 @@ function SuggestedDogRow({ dog, followed, onFollow }) {
 }
 
 export default function Pals() {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('All pals')
   const [search, setSearch] = useState('')
   const [followedSuggested, setFollowedSuggested] = useState({})
   const { nikoLive } = useNiko()
+  const { playdates } = useApp()
+
+  const pendingPlaydates = (playdates ?? []).filter(pd =>
+    pd.status === 'pending' && pd.toDogId === myDog.id && new Date(`${pd.date}T23:59:00`) >= new Date()
+  ).length
 
   const toggleFollow = (id) =>
     setFollowedSuggested(prev => ({ ...prev, [id]: !prev[id] }))
@@ -116,9 +123,22 @@ export default function Pals() {
       <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 pt-4 pb-3">
         <div className="flex items-center justify-between mb-3">
           <h1 className="text-xl font-black text-gray-900">{myDog.name}'s pals</h1>
-          <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
-            {totalFollowing} following
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => navigate('/playdates')}
+              className="relative flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl active:scale-95 transition-transform"
+            >
+              📅 Playdates
+              {pendingPlaydates > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-400 text-white text-[9px] font-black rounded-full flex items-center justify-center">
+                  {pendingPlaydates}
+                </span>
+              )}
+            </button>
+            <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
+              {totalFollowing} following
+            </span>
+          </div>
         </div>
 
         {/* Search */}

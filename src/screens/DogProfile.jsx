@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
 import LostDogModal from '../components/LostDogModal'
+import PlaydateModal from '../components/PlaydateModal'
 import BarksideWrapped from '../components/BarksideWrapped'
 import { ChevronLeftIcon, MessageIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, milestoneTypes, parks } from '../data/sample'
@@ -93,7 +94,7 @@ export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { nikoLive } = useNiko()
-  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife } = useApp()
+  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate } = useApp()
   const photoInputRef = useRef(null)
 
   const allDogs = [nikoLive, ...followedDogs, myDog]
@@ -101,6 +102,7 @@ export default function DogProfile() {
 
   const [following, setFollowing] = useState(id !== myDog.id)
   const [showLostModal, setShowLostModal] = useState(false)
+  const [showPlaydateModal, setShowPlaydateModal] = useState(false)
   const [showCustomize, setShowCustomize] = useState(false)
   const [moodInput, setMoodInput] = useState('')
   const [editingMood, setEditingMood] = useState(false)
@@ -346,21 +348,29 @@ export default function DogProfile() {
 
           {/* Actions */}
           {!isMe && (
-            <div className="flex gap-3 mt-4 w-full">
+            <div className="flex flex-col gap-2 mt-4 w-full">
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setFollowing(f => !f)}
+                  className={`flex-1 py-2.5 rounded-2xl font-bold text-sm transition-all active:scale-95 border-2 ${
+                    following
+                      ? 'bg-white border-[#1D9E75] text-[#1D9E75]'
+                      : 'text-white border-[#1D9E75]'
+                  }`}
+                  style={!following ? { background: accentColor, borderColor: accentColor } : {}}
+                >
+                  {following ? '✓ Following' : '+ Follow'}
+                </button>
+                <button className="flex-1 py-2.5 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-700 flex items-center justify-center gap-2 active:scale-95 transition-transform">
+                  <MessageIcon className="w-4 h-4" />
+                  Message
+                </button>
+              </div>
               <button
-                onClick={() => setFollowing(f => !f)}
-                className={`flex-1 py-2.5 rounded-2xl font-bold text-sm transition-all active:scale-95 border-2 ${
-                  following
-                    ? 'bg-white border-[#1D9E75] text-[#1D9E75]'
-                    : 'text-white border-[#1D9E75]'
-                }`}
-                style={!following ? { background: accentColor, borderColor: accentColor } : {}}
+                onClick={() => setShowPlaydateModal(true)}
+                className="w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-emerald-200 text-emerald-700 bg-emerald-50 active:scale-95 transition-all flex items-center justify-center gap-2"
               >
-                {following ? '✓ Following' : '+ Follow'}
-              </button>
-              <button className="flex-1 py-2.5 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-700 flex items-center justify-center gap-2 active:scale-95 transition-transform">
-                <MessageIcon className="w-4 h-4" />
-                Message
+                📅 Request a playdate
               </button>
             </div>
           )}
@@ -598,6 +608,15 @@ export default function DogProfile() {
 
       {showLostModal && (
         <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />
+      )}
+
+      {showPlaydateModal && (
+        <PlaydateModal
+          myDog={myDog}
+          targetDog={dog}
+          onSend={(pd) => { addPlaydate(pd) }}
+          onClose={() => setShowPlaydateModal(false)}
+        />
       )}
 
       {showCustomize && (

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useLocation } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
 import ComposePostSheet from '../components/ComposePostSheet'
@@ -9,6 +9,7 @@ import nikoLogo from '../niko-logo.png'
 import { BellIcon, MessageIcon, PlusIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, parks, milestoneTypes, getDailyHint, firstSniffEvents } from '../data/sample'
 import { sampleNotifications } from '../data/notifications'
+import { formatPlaydate } from '../components/PlaydateModal'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 import { useSeason } from '../context/SeasonContext'
@@ -709,7 +710,7 @@ function July4FireworksBurst() {
 export default function Home() {
   const navigate = useNavigate()
   const { nikoLive, boneParkId, isGoldenBone, isDoubleBone, secondBoneParkId } = useNiko()
-  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife, notifReadIds } = useApp()
+  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife, notifReadIds, playdates } = useApp()
   const { theme, activeThemeKey } = useSeason()
   const [showCompose, setShowCompose] = useState(false)
   const [viewerStories, setViewerStories] = useState([])
@@ -997,24 +998,67 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Pal alert banner */}
+      {/* Pal check-in alert */}
       {checkedIn.length > 0 && (
-        <div className="mx-4 mt-4 px-4 py-3 rounded-2xl border flex items-center gap-2"
-          style={{ background: `${accentColor}15`, borderColor: `${accentColor}40` }}>
-          <span className="text-lg">🐾</span>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold" style={{ color: accentColor }}>
-              {checkedIn.slice(0, 2).map(d => d.name).join(' & ')}
-              {checkedIn.length > 2 ? ` +${checkedIn.length - 2} more` : ''}{' '}
-              {checkedIn.length === 1 ? 'is' : 'are'} out!
-            </p>
-            <p className="text-xs mt-0.5" style={{ color: accentColor }}>{palParks.join(' · ')}</p>
+        <div className="mx-4 mt-4 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="px-4 py-2.5 flex items-center justify-between border-b border-gray-50">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <p className="text-xs font-black text-gray-800">
+                {checkedIn.length} pal{checkedIn.length !== 1 ? 's' : ''} at parks right now
+              </p>
+            </div>
+            <Link to="/pals" className="text-xs font-bold" style={{ color: accentColor }}>See all →</Link>
           </div>
-          <button onClick={() => navigate('/map')} className="text-xs font-semibold flex-shrink-0" style={{ color: accentColor }}>
-            View →
-          </button>
+          <div className="px-4 py-2.5 flex gap-2 overflow-x-auto no-scrollbar">
+            {checkedIn.map(dog => (
+              <Link key={dog.id} to={`/dog/${dog.id}`} className="flex-shrink-0 flex flex-col items-center gap-1 active:opacity-70">
+                <div className="relative">
+                  <DogAvatar dog={dog} size="sm" />
+                  <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-500 border-2 border-white" />
+                </div>
+                <span className="text-[9px] text-gray-600 font-semibold max-w-[40px] truncate text-center">{dog.name}</span>
+                <span className="text-[8px] text-gray-400 max-w-[40px] truncate text-center">{dog.park?.replace(' Dog Park','').replace(' State Park','')}</span>
+              </Link>
+            ))}
+            <Link to="/map" className="flex-shrink-0 flex flex-col items-center gap-1 justify-center w-10">
+              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-base">🗺️</div>
+              <span className="text-[9px] text-gray-500 font-semibold">Map</span>
+            </Link>
+          </div>
         </div>
       )}
+
+      {/* Upcoming playdate card */}
+      {(() => {
+        const now = new Date()
+        const next = (playdates ?? [])
+          .filter(pd => pd.status !== 'declined' && new Date(`${pd.date}T23:59:00`) >= now)
+          .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))[0]
+        if (!next) return null
+        const allDogsList = [myDog, nikoLive, ...followedDogs]
+        const otherDogId = next.fromDogId === myDog.id ? next.toDogId : next.fromDogId
+        const otherDog = allDogsList.find(d => d.id === otherDogId)
+        const park = parks.find(p => p.id === next.parkId)
+        if (!otherDog || !park) return null
+        const isIncoming = next.toDogId === myDog.id && next.status === 'pending'
+        return (
+          <Link to="/playdates" className="mx-4 mt-3 flex items-center gap-3 bg-white rounded-2xl border border-emerald-100 px-4 py-3 shadow-sm active:opacity-80">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-xl flex-shrink-0">📅</div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-black text-gray-900">
+                {isIncoming ? `${otherDog.name} invited you!` : `Playdate with ${otherDog.name}`}
+              </p>
+              <p className="text-xs text-emerald-700 font-semibold mt-0.5">
+                {park.name} · {formatPlaydate(next.date, next.time)}
+              </p>
+            </div>
+            {isIncoming && (
+              <span className="flex-shrink-0 text-[10px] font-black px-2 py-1 rounded-full bg-amber-100 text-amber-700">Respond →</span>
+            )}
+          </Link>
+        )
+      })()}
 
       {/* Niko resting banner */}
       {nikoLive.homeResting && (

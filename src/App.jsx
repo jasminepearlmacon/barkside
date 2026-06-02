@@ -14,6 +14,7 @@ import Me from './screens/Me'
 import NikoAdmin from './screens/NikoAdmin'
 import Notifications from './screens/Notifications'
 import Onboarding from './screens/Onboarding'
+import Playdates from './screens/Playdates'
 import Splash from './screens/Splash'
 import { useApp } from './context/AppContext'
 
@@ -35,6 +36,7 @@ function Shell() {
           <Route path="/me" element={<Me />} />
           <Route path="/niko-admin" element={<NikoAdmin />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/playdates" element={<Playdates />} />
         </Routes>
       </main>
       {!isAdmin && <BottomNav />}

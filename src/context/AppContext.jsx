@@ -4,6 +4,40 @@ import { getFriendshipTier, friendKey } from '../utils/season'
 
 const STORAGE_KEY = 'barkside_app'
 
+// Pre-seeded demo playdates — always in the future relative to today
+function makeDemoPlaydates() {
+  const pad = n => String(n).padStart(2, '0')
+  const futureDate = (daysAhead) => {
+    const d = new Date(); d.setDate(d.getDate() + daysAhead)
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  }
+  return [
+    {
+      id: 'pd-demo-1',
+      fromDogId: 'me',
+      toDogId: 'koda',
+      parkId: 'fuller',
+      date: futureDate(5),
+      time: '10:00',
+      note: 'Morning zoomies! ☀️ Bring the tennis ball',
+      status: 'confirmed',
+      createdAt: new Date(Date.now() - 86400000).toISOString(),
+    },
+    {
+      id: 'pd-demo-2',
+      fromDogId: 'luna',
+      toDogId: 'me',
+      parkId: 'barnum',
+      date: futureDate(3),
+      time: '16:00',
+      note: "Luna's been dying to meet you! 🐾",
+      status: 'pending',
+      createdAt: new Date(Date.now() - 3600000).toISOString(),
+    },
+  ]
+}
+const DEMO_PLAYDATES = makeDemoPlaydates()
+
 const AppContext = createContext(null)
 
 function loadStorage() {
@@ -85,6 +119,27 @@ export function AppProvider({ children }) {
 
   // notifReadIds: Set of notification IDs the user has read
   const [notifReadIds, setNotifReadIds] = useState(() => new Set(loadStorage()?.notifReadIds ?? []))
+
+  // Playdates
+  const [playdates, setPlaydatesRaw] = useState(() => {
+    try { return loadStorage()?.playdates ?? DEMO_PLAYDATES } catch { return DEMO_PLAYDATES }
+  })
+
+  const addPlaydate = useCallback((playdate) => {
+    setPlaydatesRaw(prev => {
+      const next = [...prev, playdate]
+      persist({ playdates: next })
+      return next
+    })
+  }, [persist])
+
+  const updatePlaydate = useCallback((id, patch) => {
+    setPlaydatesRaw(prev => {
+      const next = prev.map(pd => pd.id === id ? { ...pd, ...patch } : pd)
+      persist({ playdates: next })
+      return next
+    })
+  }, [persist])
 
   const completeOnboarding = useCallback((dogProfile) => {
     setOnboardingComplete(true)
@@ -322,6 +377,7 @@ export function AppProvider({ children }) {
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
       notifReadIds, markNotifRead, markAllNotifsRead,
       onboardingComplete, myDogProfile, completeOnboarding, resetOnboarding,
+      playdates, addPlaydate, updatePlaydate,
     }}>
       {children}
     </AppContext.Provider>
