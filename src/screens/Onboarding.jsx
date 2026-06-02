@@ -432,9 +432,14 @@ function StepMeetNiko({ dogName, onFinish }) {
     setTimeout(onFinish, 800)
   }
 
+  // If the user also named their dog "Niko", avoid "Niko is Niko's best friend"
+  const pupLabel = dogName && dogName.trim().toLowerCase() !== 'niko'
+    ? dogName.trim()
+    : 'your pup'
+
   return (
     <div className="flex flex-col items-center h-full px-6 pt-4 pb-8 text-center overflow-y-auto">
-      {/* Niko photo */}
+      {/* Niko photo + star badge */}
       <div className="relative mb-4">
         <div className="w-28 h-28 rounded-full border-4 border-yellow-300 overflow-hidden shadow-xl">
           <img src={nikoImg} alt="Niko" className="w-full h-full object-cover" />
@@ -444,12 +449,19 @@ function StepMeetNiko({ dogName, onFinish }) {
         </div>
       </div>
 
+      {/* Niko identity — make clear this is THE SITE'S Niko */}
+      <div className="mb-1 flex items-center gap-1.5 justify-center">
+        <span className="text-[11px] font-black text-yellow-600 uppercase tracking-widest bg-yellow-50 px-2 py-0.5 rounded-full border border-yellow-200">
+          Barkside's Founding Pup
+        </span>
+      </div>
       <h2 className="text-2xl font-black text-gray-900 mb-2">Meet Niko 🐾</h2>
-      <p className="text-sm text-gray-600 leading-relaxed mb-3">
-        Niko is Barkside's founding pup and Denver's most beloved park explorer.
+      <p className="text-sm text-gray-600 leading-relaxed mb-2">
+        Niko is the face of Barkside — Denver's most beloved park explorer and the pup who started it all.
       </p>
       <p className="text-sm text-gray-600 leading-relaxed mb-4">
-        He's automatically your dog's first friend — just like Tom on MySpace 😄
+        Every dog who joins Barkside gets Niko as their first friend automatically.
+        Think of him as the Tom of MySpace, but way cuter 😄
       </p>
 
       {/* Niko personality tags */}
@@ -465,9 +477,11 @@ function StepMeetNiko({ dogName, onFinish }) {
       <div className={`w-full py-4 px-5 rounded-2xl bg-yellow-50 border-2 border-yellow-200 mb-6 transition-all duration-500 ${confetti ? 'scale-105' : 'scale-100'}`}>
         <div className="text-3xl mb-2">{confetti ? '🎉' : '💛'}</div>
         <p className="font-black text-gray-900 text-base">
-          Niko is now {dogName || 'your pup'}'s Best Friend! 💛
+          Welcome to Barkside, {pupLabel}! 💛
         </p>
-        <p className="text-xs text-gray-500 mt-1">The beginning of a beautiful Denver friendship</p>
+        <p className="text-xs text-gray-500 mt-1">
+          Niko is {pupLabel}'s first Denver pal — the beginning of something great 🐾
+        </p>
       </div>
 
       <button
