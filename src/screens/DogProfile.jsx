@@ -47,13 +47,16 @@ function formatHistoryDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-function ParkHistorySection({ dog }) {
+function ParkHistorySection({ dog, accentColor = '#1D9E75' }) {
   const navigate = useNavigate()
   const history = dog.parkHistory ?? []
 
   return (
     <div className="bg-white mt-3 px-4 py-4">
-      <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Park history 📍</h3>
+      <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+        <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+        <span className="text-gray-400">Park history 📍</span>
+      </h3>
       {history.length === 0 ? (
         <div className="flex flex-col items-center py-6 text-center">
           <span className="text-3xl mb-2">🐾</span>
@@ -234,7 +237,7 @@ export default function DogProfile() {
           </div>
 
           <div className="flex items-center gap-2 mt-3">
-            <h1 className="text-2xl font-black text-gray-900">{dog.name}</h1>
+            <h1 className="text-2xl font-black" style={{ color: accentColor }}>{dog.name}</h1>
             {profileEmoji && <span className="text-xl">{profileEmoji}</span>}
             {dog.isMascot && <span className="text-xl">⭐</span>}
             {isSenior && (
@@ -402,15 +405,15 @@ export default function DogProfile() {
         <div className="relative z-10 mx-4 mt-4 bg-white/70 backdrop-blur rounded-2xl py-4 px-2 border border-white/50">
           <div className="flex divide-x divide-gray-200">
             <div className="flex-1 flex flex-col items-center gap-0.5">
-              <span className="text-xl font-black text-gray-900">{dog.stats.visits}</span>
+              <span className="text-xl font-black" style={{ color: accentColor }}>{dog.stats.visits}</span>
               <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Park visits</span>
             </div>
             <div className="flex-1 flex flex-col items-center gap-0.5">
-              <span className="text-xl font-black text-gray-900">{dog.stats.followers}</span>
+              <span className="text-xl font-black" style={{ color: accentColor }}>{dog.stats.followers}</span>
               <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Followers</span>
             </div>
             <div className="flex-1 flex flex-col items-center gap-0.5">
-              <span className="text-xl font-black text-gray-900">{zoomieCount > 0 ? zoomieCount : dog.stats.palMatches}</span>
+              <span className="text-xl font-black" style={{ color: accentColor }}>{zoomieCount > 0 ? zoomieCount : dog.stats.palMatches}</span>
               <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">
                 {zoomieCount > 0 ? '🌀 Zoomies' : 'Pal matches'}
               </span>
@@ -434,8 +437,11 @@ export default function DogProfile() {
         </div>
       </div>
 
+      {/* Accent color strip */}
+      <div className="h-1 w-full" style={{ background: `linear-gradient(to right, ${accentColor}, ${accentColor}88, transparent)` }} />
+
       {/* Bark button */}
-      <div className="bg-white mt-3 px-4 py-3 flex items-center gap-4">
+      <div className="bg-white px-4 py-3 flex items-center gap-4">
         <BarkButton dogId={dog.id} baseCount={dog.barks ?? 0} />
         <button className="flex items-center gap-1.5 text-sm font-medium text-gray-400">
           <MessageIcon className="w-5 h-5" />
@@ -449,7 +455,10 @@ export default function DogProfile() {
       {/* Milestones — core badges */}
       {allMilestoneKeys.length > 0 && (
         <div className="bg-white mt-3 px-4 py-4">
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Milestones</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+            <span className="text-gray-400">Milestones</span>
+          </h3>
           <div className="flex flex-wrap gap-2">
             {allMilestoneKeys.map((key, idx) => {
               const m = milestoneTypes[key]
@@ -475,7 +484,10 @@ export default function DogProfile() {
       {/* Personality */}
       {dog.personality && dog.personality.length > 0 && (
         <div className="bg-white mt-3 px-4 py-4">
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Personality</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+            <span className="text-gray-400">Personality</span>
+          </h3>
           <div className="flex flex-wrap gap-2">
             {dog.personality.map(({ label, type }) => (
               <span
@@ -496,7 +508,10 @@ export default function DogProfile() {
       {/* Hangout spots */}
       {dog.hangouts && dog.hangouts.length > 0 && (
         <div className="bg-white mt-3 px-4 py-4">
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Hangout spots</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+            <span className="text-gray-400">Hangout spots</span>
+          </h3>
           <div className="flex flex-col gap-2">
             {dog.hangouts.map(({ park, frequency }) => (
               <div key={park} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
@@ -520,7 +535,10 @@ export default function DogProfile() {
       {/* Park friends */}
       {friends.length > 0 && (
         <div className="bg-white mt-3 px-4 py-4">
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Park friends</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+            <span className="text-gray-400">Park friends</span>
+          </h3>
           <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
             {friends.map(friend => (
               <Link key={friend.id} to={`/dog/${friend.id}`} className="flex flex-col items-center gap-1.5 flex-shrink-0">
@@ -537,7 +555,10 @@ export default function DogProfile() {
       {/* Friends for Life section */}
       {lifeFriends.length > 0 && (
         <div className="bg-white mt-3 px-4 py-4">
-          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Friends for Life 💛</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+            <span className="text-gray-400">Friends for Life 💛</span>
+          </h3>
           <div className="flex flex-col gap-3">
             {lifeFriends.map(({ otherId, count, firstDate, mostCommonParkId, tier }) => {
               const friend = allDogsList.find(d => d.id === otherId)
@@ -604,7 +625,7 @@ export default function DogProfile() {
       )}
 
       {/* Park History */}
-      <ParkHistorySection dog={dog} />
+      <ParkHistorySection dog={dog} accentColor={accentColor} />
 
       {showLostModal && (
         <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />
