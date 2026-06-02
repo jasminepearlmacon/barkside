@@ -45,42 +45,44 @@ function ProgressDots({ step, total }) {
 function StepWelcome({ onNext }) {
   return (
     <div className="flex flex-col h-full">
-      {/* Dark gradient at top — behind text only */}
+      {/* Single dark gradient at the bottom only — nowhere else */}
       <div
-        className="absolute inset-x-0 top-0 h-52 pointer-events-none"
-        style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.25) 70%, transparent 100%)', zIndex: 1 }}
-      />
-      {/* Dark gradient at bottom — behind buttons */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-56 pointer-events-none"
-        style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.25) 70%, transparent 100%)', zIndex: 1 }}
+        className="absolute inset-x-0 bottom-0 pointer-events-none"
+        style={{
+          height: '55%',
+          background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.5) 45%, transparent 100%)',
+          zIndex: 1,
+        }}
       />
 
-      {/* Title — sits over the sky at the top */}
-      <div className="px-8 pt-14 text-center" style={{ zIndex: 2, position: 'relative' }}>
-        <h1
-          style={{ ...PLAYFAIR, fontSize: '2.4rem', fontWeight: 700, color: '#F5A623', textShadow: '0 2px 14px rgba(0,0,0,0.6)', lineHeight: 1.2 }}
-        >
-          Welcome to Barkside 🐾
-        </h1>
-        <p className="mt-2.5 text-white/90 text-base font-medium" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.6)' }}>
-          Denver's dog park social network
-        </p>
-      </div>
-
-      {/* Middle spacer — Niko & mountain scene completely unobstructed */}
+      {/* Full art breathes — nothing here */}
       <div className="flex-1" />
 
-      {/* Buttons — over the bottom gradient */}
-      <div className="px-8 pb-12 text-center" style={{ zIndex: 2, position: 'relative' }}>
+      {/* Everything lives at the bottom */}
+      <div className="relative px-8 pb-12 text-center" style={{ zIndex: 2 }}>
+        <h1
+          style={{
+            ...PLAYFAIR,
+            fontSize: '2.6rem',
+            fontWeight: 700,
+            color: '#F5A623',
+            textShadow: '0 2px 16px rgba(0,0,0,0.5)',
+            lineHeight: 1.15,
+          }}
+        >
+          Welcome to Barkside
+        </h1>
+        <p className="mt-2 mb-8 text-white/70 text-sm font-medium tracking-wide">
+          Denver's dog park social network 🐾
+        </p>
         <button
           onClick={onNext}
           className="w-full py-4 rounded-2xl font-black text-lg text-white shadow-xl active:scale-95 transition-transform"
-          style={{ background: '#F5A623' }}
+          style={{ background: '#1D9E75' }}
         >
-          Get started 🐾
+          Get started
         </button>
-        <p className="mt-4 text-white/60 text-sm">Already have an account? Sign in</p>
+        <p className="mt-4 text-white/35 text-sm">Already have an account? Sign in</p>
       </div>
     </div>
   )
