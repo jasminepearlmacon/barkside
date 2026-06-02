@@ -72,9 +72,6 @@ function StepWelcome({ onNext }) {
         >
           Welcome to Barkside
         </h1>
-        <p className="mt-2 mb-8 text-white/70 text-sm font-medium tracking-wide">
-          Denver's dog park social network 🐾
-        </p>
         <button
           onClick={onNext}
           className="w-full py-4 rounded-2xl font-black text-lg text-white shadow-xl active:scale-95 transition-transform"
@@ -131,7 +128,8 @@ function StepAddDog({ data, onChange, onNext }) {
           <input
             value={data.name}
             onChange={e => onChange({ name: e.target.value })}
-            placeholder="e.g. Buddy"
+            autoComplete="off"
+            placeholder="e.g. Biscuit"
             className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#1D9E75]/30"
           />
         </label>
