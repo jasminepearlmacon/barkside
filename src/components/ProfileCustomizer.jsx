@@ -2,6 +2,18 @@ import { useState } from 'react'
 import { profileThemes, profileOverlays, accentColors } from '../utils/season'
 import DogAvatar from './DogAvatar'
 
+// Quick layout templates — one-tap apply all settings at once
+const QUICK_LAYOUTS = [
+  { name: 'Minimal',      theme: 'classic',          overlay: null,            accentColor: '#1D9E75', profileEmoji: '🐾' },
+  { name: 'Loud & Proud', theme: 'rainbow',           overlay: 'paw-overlay',   accentColor: '#ec4899', profileEmoji: '⭐' },
+  { name: 'Vintage',      theme: 'sunset',            overlay: 'dot-overlay',   accentColor: '#d97706', profileEmoji: '🦴' },
+  { name: 'Rocky Mtn',   theme: 'mountains',         overlay: 'paw-overlay',   accentColor: '#0284c7', profileEmoji: null },
+  { name: 'Night Sky',    theme: 'galaxy',            overlay: 'star-overlay',  accentColor: '#7c3aed', profileEmoji: '⭐' },
+  { name: 'Park Day',     theme: 'park-scene',        overlay: null,            accentColor: '#166534', profileEmoji: '🐾' },
+  { name: 'Cotton Candy', theme: 'cotton-candy',      overlay: 'heart-overlay', accentColor: '#ec4899', profileEmoji: '💛' },
+  { name: 'Snowy',        theme: 'snow',              overlay: 'sparkle-overlay', accentColor: '#0284c7', profileEmoji: null },
+]
+
 // Ordered category display
 const CATEGORY_ORDER = ['Classic', 'Solid', 'Gradient', 'Nature', 'Fun', 'Dog', 'Seasonal']
 
@@ -55,6 +67,14 @@ export default function ProfileCustomizer({ dog, current, onSave, onClose }) {
     onSave({ theme: themeKey, overlay: overlayKey, accentColor, profileEmoji })
   }
 
+  const applyLayout = (layout) => {
+    setThemeKey(layout.theme)
+    setOverlayKey(layout.overlay)
+    setAccentColor(layout.accentColor)
+    setProfileEmoji(layout.profileEmoji)
+    setActiveCategory(profileThemes[layout.theme]?.category ?? 'Classic')
+  }
+
   const themesInCategory = byCategory[activeCategory] ?? []
 
   return (
@@ -85,6 +105,66 @@ export default function ProfileCustomizer({ dog, current, onSave, onClose }) {
 
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto">
+
+        {/* ── Quick Layouts ── */}
+        <div className="bg-white mt-2 px-4 py-3">
+          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2.5">Quick Layouts</p>
+          <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            {QUICK_LAYOUTS.map(layout => {
+              const t = profileThemes[layout.theme]
+              const ov = layout.overlay ? profileOverlays[layout.overlay] : null
+              const isActive =
+                themeKey === layout.theme &&
+                overlayKey === layout.overlay &&
+                accentColor === layout.accentColor &&
+                profileEmoji === layout.profileEmoji
+              return (
+                <button
+                  key={layout.name}
+                  onClick={() => applyLayout(layout)}
+                  className="flex-shrink-0 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+                >
+                  <div
+                    className="relative overflow-hidden rounded-xl border-2 transition-all"
+                    style={{
+                      width: 64,
+                      height: 88,
+                      ...t.style,
+                      borderColor: isActive ? layout.accentColor : 'rgba(0,0,0,0.08)',
+                      boxShadow: isActive ? `0 0 0 1px ${layout.accentColor}` : 'none',
+                    }}
+                  >
+                    {ov && (
+                      <div className="absolute inset-0 pointer-events-none" style={ov.style} />
+                    )}
+                    {/* Mini avatar placeholder */}
+                    <div className="relative z-10 flex flex-col items-center pt-3">
+                      <div
+                        className="w-8 h-8 rounded-full border-2 bg-white/80 flex items-center justify-center text-base"
+                        style={{ borderColor: layout.accentColor }}
+                      >
+                        {layout.profileEmoji ?? '🐾'}
+                      </div>
+                      <div className="mt-1 w-5 h-1 rounded-full" style={{ background: layout.accentColor }} />
+                      <div className="mt-0.5 w-8 h-1.5 rounded-full bg-white/60" />
+                    </div>
+                    {isActive && (
+                      <div className="absolute inset-0 bg-black/20 flex items-end justify-center pb-1.5">
+                        <span className="text-white text-[10px] font-black">✓ Active</span>
+                      </div>
+                    )}
+                  </div>
+                  <span
+                    className="text-[10px] font-semibold text-center w-16 leading-tight"
+                    style={{ color: isActive ? layout.accentColor : '#6b7280' }}
+                  >
+                    {layout.name}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
         {/* ── Accent color ── */}
         <div className="bg-white mt-2 px-4 py-3">

@@ -58,6 +58,35 @@ const STREAK_MILESTONES = [
   { threshold: 10, badge: 'bone-legend' },
 ]
 
+// Pre-seeded demo guestbook entries
+const DEMO_GUESTBOOKS = {
+  'me': [
+    {
+      id: 'gb-me-1',
+      authorDogId: 'koda',
+      message: "You're my favorite park buddy!! See you at Fuller tomorrow 🐾",
+      createdAt: new Date(Date.now() - 3600000 * 3).toISOString(),
+      pinned: true,
+    },
+    {
+      id: 'gb-me-2',
+      authorDogId: 'bear',
+      message: "Solid park energy. Respect. 🤝",
+      createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+      pinned: false,
+    },
+  ],
+  'koda': [
+    {
+      id: 'gb-koda-1',
+      authorDogId: 'luna',
+      message: "The original Fuller Dog Park king 👑 come to Barnum sometime!",
+      createdAt: new Date(Date.now() - 86400000).toISOString(),
+      pinned: false,
+    },
+  ],
+}
+
 // Pre-seeded demo friendship data
 const DEMO_CO_CHECKINS = {
   'koda-me':  { count: 12, firstDate: '2026-01-15', parks: { fuller: 8, barnum: 4 } },
@@ -95,6 +124,14 @@ export function AppProvider({ children }) {
   const [holidayBadgesEarned, setHolidayBadgesEarned] = useState(() => loadStorage()?.holidayBadgesEarned ?? {})
   const [moodStatuses, setMoodStatusesRaw] = useState(() => loadStorage()?.moodStatuses ?? {})
   const [profileCustomizations, setProfileCustomizationsRaw] = useState(() => loadStorage()?.profileCustomizations ?? {})
+
+  // Guestbooks: { [dogId]: [{ id, authorDogId, message, createdAt, pinned }] }
+  const [guestbooks, setGuestbooks] = useState(() => loadStorage()?.guestbooks ?? DEMO_GUESTBOOKS)
+
+  // Profile visit counts: { [dogId]: number } — increments once per unique visitor per day
+  const [profileVisitCounts, setProfileVisitCounts] = useState(() => loadStorage()?.profileVisitCounts ?? {})
+  // Tracks which profiles this device has viewed today: { [dogId]: 'YYYY-MM-DD' }
+  const [myProfileViewDates, setMyProfileViewDates] = useState(() => loadStorage()?.myProfileViewDates ?? {})
 
   // coCheckins: { [friendKey]: { count, firstDate, parks: { [parkId]: count } } }
   const [coCheckins, setCoCheckins] = useState(() => loadStorage()?.coCheckins ?? DEMO_CO_CHECKINS)
@@ -393,6 +430,59 @@ export function AppProvider({ children }) {
     })
   }, [persist])
 
+  const addGuestbookEntry = useCallback((dogId, authorDogId, message) => {
+    setGuestbooks(prev => {
+      const entry = {
+        id: `gb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        authorDogId,
+        message,
+        createdAt: new Date().toISOString(),
+        pinned: false,
+      }
+      const next = { ...prev, [dogId]: [entry, ...(prev[dogId] ?? [])] }
+      persist({ guestbooks: next })
+      return next
+    })
+  }, [persist])
+
+  const deleteGuestbookEntry = useCallback((dogId, entryId) => {
+    setGuestbooks(prev => {
+      const next = { ...prev, [dogId]: (prev[dogId] ?? []).filter(e => e.id !== entryId) }
+      persist({ guestbooks: next })
+      return next
+    })
+  }, [persist])
+
+  const pinGuestbookEntry = useCallback((dogId, entryId) => {
+    setGuestbooks(prev => {
+      // Toggle: unpin all others, flip target
+      const entries = (prev[dogId] ?? []).map(e => ({
+        ...e,
+        pinned: e.id === entryId ? !e.pinned : false,
+      }))
+      const next = { ...prev, [dogId]: entries }
+      persist({ guestbooks: next })
+      return next
+    })
+  }, [persist])
+
+  const incrementProfileVisit = useCallback((dogId) => {
+    const today = new Date().toISOString().slice(0, 10)
+    // Read directly from storage to avoid stale closure issues
+    const savedDates = loadStorage()?.myProfileViewDates ?? {}
+    if (savedDates[dogId] === today) return
+    setMyProfileViewDates(prev => {
+      const next = { ...prev, [dogId]: today }
+      persist({ myProfileViewDates: next })
+      return next
+    })
+    setProfileVisitCounts(prev => {
+      const next = { ...prev, [dogId]: (prev[dogId] ?? 0) + 1 }
+      persist({ profileVisitCounts: next })
+      return next
+    })
+  }, [persist])
+
   // Record a shared park day between two dogs — returns { newTier, prevTier } if tier changed
   const recordCoCheckin = useCallback((dogId1, dogId2, parkId) => {
     const today = new Date().toISOString().slice(0, 10)
@@ -469,6 +559,8 @@ export function AppProvider({ children }) {
       holidayBadgesEarned, earnHolidayBadge,
       moodStatuses, setMoodStatus,
       profileCustomizations, setProfileCustomization,
+      guestbooks, addGuestbookEntry, deleteGuestbookEntry, pinGuestbookEntry,
+      profileVisitCounts, incrementProfileVisit,
       coCheckins, recordCoCheckin, getFriendship, getFriendsForLife,
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
       notifReadIds, markNotifRead, markAllNotifsRead,

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import DogAvatar from '../components/DogAvatar'
 import BarkButton from '../components/BarkButton'
@@ -46,6 +46,139 @@ function formatHistoryDate(dateStr) {
   if (diffDays === 1) return 'Yesterday'
   if (diffDays < 7) return `${diffDays}d ago`
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function gbTimeAgo(iso) {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins}m ago`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h ago`
+  const days = Math.floor(hrs / 24)
+  if (days < 7) return `${days}d ago`
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function GuestbookSection({ dog, isMe, accentColor, allDogsList, activeDog }) {
+  const { guestbooks, addGuestbookEntry, deleteGuestbookEntry, pinGuestbookEntry } = useApp()
+  const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const entries = guestbooks[dog.id] ?? []
+  const sorted = [...entries].sort((a, b) => {
+    if (a.pinned && !b.pinned) return -1
+    if (!a.pinned && b.pinned) return 1
+    return new Date(b.createdAt) - new Date(a.createdAt)
+  })
+
+  const handleSubmit = () => {
+    const trimmed = message.trim()
+    if (!trimmed) return
+    addGuestbookEntry(dog.id, activeDog.id, trimmed)
+    setMessage('')
+    setSubmitting(true)
+    setTimeout(() => setSubmitting(false), 1200)
+  }
+
+  return (
+    <div className="bg-white mt-3 px-4 py-4">
+      <h3 className="text-xs font-semibold uppercase tracking-wider mb-1 flex items-center gap-2">
+        <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+        <span className="text-gray-400">Guestbook 📝</span>
+      </h3>
+      {entries.length > 0 && (
+        <p className="text-[11px] text-gray-400 mb-3">
+          {entries.length} pup{entries.length !== 1 ? 's' : ''} have signed {dog.name}'s guestbook
+        </p>
+      )}
+
+      {sorted.length === 0 ? (
+        <div className="py-6 flex flex-col items-center text-center">
+          <span className="text-2xl mb-1">📝</span>
+          <p className="text-sm font-semibold text-gray-500">No one's signed the guestbook yet</p>
+          <p className="text-xs text-gray-400 mt-0.5">Be the first! 🐾</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3 mb-4">
+          {sorted.map(entry => {
+            const author = allDogsList.find(d => d.id === entry.authorDogId)
+            if (!author) return null
+            return (
+              <div key={entry.id} className="flex gap-2.5">
+                <div className="flex-shrink-0 w-9 h-9 rounded-full overflow-hidden border border-gray-100">
+                  <DogAvatar dog={author} size="sm" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-bold text-gray-800">{author.name}</span>
+                      {entry.pinned && (
+                        <span className="text-[10px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-200">
+                          📌 Pinned
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <span className="text-[10px] text-gray-400">{gbTimeAgo(entry.createdAt)}</span>
+                      {isMe && (
+                        <>
+                          <button
+                            onClick={() => pinGuestbookEntry(dog.id, entry.id)}
+                            className="text-[11px] p-1 rounded text-gray-400 active:text-amber-500 transition-colors"
+                            title={entry.pinned ? 'Unpin' : 'Pin to top'}
+                          >
+                            📌
+                          </button>
+                          <button
+                            onClick={() => deleteGuestbookEntry(dog.id, entry.id)}
+                            className="text-[11px] p-1 rounded text-gray-300 active:text-red-400 transition-colors"
+                            title="Delete"
+                          >
+                            ✕
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-700 mt-0.5 leading-snug">{entry.message}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Sign input — only for visitors */}
+      {!isMe && (
+        <div className="border-t border-gray-100 pt-3">
+          <p className="text-xs font-semibold text-gray-500 mb-2">Sign the guestbook as {activeDog.name}</p>
+          <div className="flex gap-2">
+            <textarea
+              value={message}
+              onChange={e => setMessage(e.target.value.slice(0, 150))}
+              onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSubmit())}
+              placeholder={`Leave a message for ${dog.name}... 🐾`}
+              className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2 outline-none resize-none focus:border-gray-400 transition-colors"
+              rows={2}
+            />
+            <button
+              onClick={handleSubmit}
+              disabled={!message.trim()}
+              className={`flex-shrink-0 px-4 py-2 rounded-xl font-bold text-sm transition-all active:scale-95 self-end ${
+                submitting ? 'bg-green-500 text-white' : message.trim() ? 'text-white' : 'bg-gray-100 text-gray-400'
+              }`}
+              style={message.trim() && !submitting ? { background: accentColor } : {}}
+            >
+              {submitting ? '✓' : 'Sign 🐾'}
+            </button>
+          </div>
+          <div className="flex justify-end mt-1">
+            <span className="text-[10px] text-gray-300">{message.length}/150</span>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function PostDetailModal({ post, dog, accentColor, onClose }) {
@@ -225,7 +358,7 @@ export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { nikoLive } = useNiko()
-  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate, myDogLive, checkOut, feedPosts } = useApp()
+  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate, myDogLive, checkOut, feedPosts, guestbooks, addGuestbookEntry, deleteGuestbookEntry, pinGuestbookEntry, profileVisitCounts, incrementProfileVisit } = useApp()
   const photoInputRef = useRef(null)
 
   // Use live version for my own dog so check-in status, name, and history are always current
@@ -243,6 +376,11 @@ export default function DogProfile() {
   const [wrappedYear, setWrappedYear] = useState(new Date().getFullYear() - 1)
   const [profileTab, setProfileTab] = useState('posts')
   const [showDogCard, setShowDogCard] = useState(false)
+
+  // Increment visitor counter once per unique day (never on your own profile)
+  useEffect(() => {
+    if (dog && id !== myDog.id) incrementProfileVisit(dog.id)
+  }, [dog?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const handlePhotoFile = (e) => {
     const file = e.target.files?.[0]
@@ -590,6 +728,13 @@ export default function DogProfile() {
         </div>
       </div>
 
+      {/* Visitor counter */}
+      {(profileVisitCounts[dog.id] ?? 0) > 0 && (
+        <div className="bg-white pb-2 flex justify-center">
+          <p className="text-[11px] text-gray-400">👀 {profileVisitCounts[dog.id]} pup{profileVisitCounts[dog.id] !== 1 ? 's' : ''} have sniffed this profile</p>
+        </div>
+      )}
+
       {/* Accent color strip */}
       <div className="h-1 w-full" style={{ background: `linear-gradient(to right, ${accentColor}, ${accentColor}88, transparent)` }} />
 
@@ -751,6 +896,15 @@ export default function DogProfile() {
           </div>
         </div>
       )}
+
+      {/* Guestbook */}
+      <GuestbookSection
+        dog={dog}
+        isMe={isMe}
+        accentColor={accentColor}
+        allDogsList={allDogsList}
+        activeDog={resolvedMyDog}
+      />
 
       {/* Barkside Wrapped */}
       {isWrappedSeason && (
