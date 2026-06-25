@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, useCallback } from 'react'
-import { followedDogs, nikoBase } from '../data/sample'
+import { createContext, useContext, useState, useCallback, useMemo } from 'react'
+import { followedDogs, nikoBase, myDog } from '../data/sample'
 import { getFriendshipTier, friendKey } from '../utils/season'
 
 const STORAGE_KEY = 'barkside_app'
@@ -167,6 +167,87 @@ export function AppProvider({ children }) {
     setNotifReadIds(next)
     persist({ notifReadIds: [...next] })
   }, [persist])
+
+  // ── My active check-in ───────────────────────────────────────────────────
+  const [myCheckin, setMyCheckinRaw] = useState(() => {
+    try { return loadStorage()?.myCheckin ?? null } catch { return null }
+  })
+
+  // History of my past check-ins (for park history section on my profile)
+  const [myCheckInHistory, setMyCheckInHistoryRaw] = useState(() => {
+    try { return loadStorage()?.myCheckInHistory ?? [] } catch { return [] }
+  })
+
+  const checkIn = useCallback((parkId, parkName, vibe, conditions) => {
+    const entry = { parkId, parkName, vibe, conditions: conditions ?? [], checkedInAt: new Date().toISOString() }
+    setMyCheckinRaw(entry)
+    persist({ myCheckin: entry })
+  }, [persist])
+
+  const checkOut = useCallback(() => {
+    setMyCheckinRaw(prev => {
+      if (prev) {
+        // Save to history
+        const historyEntry = {
+          parkId: prev.parkId,
+          date: new Date().toISOString().slice(0, 10),
+          vibe: prev.vibe ?? 'Chill mode',
+          dogCount: 0,
+        }
+        setMyCheckInHistoryRaw(h => {
+          const next = [historyEntry, ...h].slice(0, 20)
+          persist({ myCheckInHistory: next })
+          return next
+        })
+      }
+      persist({ myCheckin: null })
+      return null
+    })
+  }, [persist])
+
+  // Helper: how long ago was check-in
+  function checkinTimeLabel(isoString) {
+    if (!isoString) return 'Just now'
+    const mins = Math.floor((Date.now() - new Date(isoString).getTime()) / 60000)
+    if (mins < 1) return 'Just now'
+    if (mins < 60) return `${mins} min ago`
+    const hrs = Math.floor(mins / 60)
+    return `${hrs} hr ago`
+  }
+
+  // Live merged object for the user's dog — reflects onboarding name + active check-in
+  const myDogLive = useMemo(() => {
+    const base = {
+      ...myDog,
+      name: myDogProfile?.name?.trim() || myDog.name,
+      breed: myDogProfile?.breed?.trim() || myDog.breed,
+      age: myDogProfile?.age || myDog.age,
+      sex: myDogProfile?.sex || myDog.sex,
+      birthday: myDogProfile?.birthday || myDog.birthday,
+      gotchaDay: myDogProfile?.gotchaDay || myDog.gotchaDay,
+      personality: myDogProfile?.personality?.length > 0 ? myDogProfile.personality : myDog.personality,
+      hangouts: myDogProfile?.homeParkIds?.length > 0
+        ? myDogProfile.homeParkIds.slice(0, 3).map(id => ({ park: id, frequency: 'Regular' }))
+        : myDog.hangouts,
+      parkHistory: myCheckInHistory,
+      stats: {
+        ...myDog.stats,
+        visits: myDog.stats.visits + myCheckInHistory.length,
+      },
+    }
+    if (myCheckin) {
+      return {
+        ...base,
+        status: 'checked-in',
+        park: myCheckin.parkName,
+        parkId: myCheckin.parkId,
+        vibe: myCheckin.vibe,
+        conditions: myCheckin.conditions ?? [],
+        checkinTime: checkinTimeLabel(myCheckin.checkedInAt),
+      }
+    }
+    return { ...base, status: 'not-out', park: null, parkId: null, vibe: null }
+  }, [myDog, myDogProfile, myCheckin, myCheckInHistory])
 
   const toggleBark = useCallback((key, baseCount) => {
     setBarkState(prev => {
@@ -377,6 +458,7 @@ export function AppProvider({ children }) {
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
       notifReadIds, markNotifRead, markAllNotifsRead,
       onboardingComplete, myDogProfile, completeOnboarding, resetOnboarding,
+      myCheckin, myDogLive, checkIn, checkOut, myCheckInHistory,
       playdates, addPlaydate, updatePlaydate,
     }}>
       {children}

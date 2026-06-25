@@ -90,7 +90,8 @@ export default function Pals() {
   const [search, setSearch] = useState('')
   const [followedSuggested, setFollowedSuggested] = useState({})
   const { nikoLive } = useNiko()
-  const { playdates } = useApp()
+  const { playdates, myDogLive } = useApp()
+  const activeDog = myDogLive
 
   const pendingPlaydates = (playdates ?? []).filter(pd =>
     pd.status === 'pending' && pd.toDogId === myDog.id && new Date(`${pd.date}T23:59:00`) >= new Date()
@@ -114,7 +115,8 @@ export default function Pals() {
     return true
   })
 
-  const atParkCount = allPals.filter(d => d.status === 'checked-in').length
+  const myDogIsOut = activeDog?.status === 'checked-in'
+  const atParkCount = allPals.filter(d => d.status === 'checked-in').length + (myDogIsOut ? 1 : 0)
   const totalFollowing = followedDogs.length + 1 // +1 for Niko
 
   return (

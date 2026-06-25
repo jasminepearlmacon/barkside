@@ -85,7 +85,8 @@ function VibeCard({ vibe, selected, onSelect }) {
 export default function CheckIn() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { addFeedPost, addStory, earnHolidayBadge, recordCoCheckin, claimFirstPupOfYear } = useApp()
+  const { addFeedPost, addStory, earnHolidayBadge, recordCoCheckin, claimFirstPupOfYear, checkIn, checkOut, myDogLive } = useApp()
+  const activeDog = myDogLive ?? myDog
   const preSelectedParkId = location.state?.parkId
 
   const [step, setStep] = useState(0)
@@ -113,9 +114,9 @@ export default function CheckIn() {
 
     // New Year's Day special: check for First Pup of the Year
     if (isNewYearsDay()) {
-      const isFirst = claimFirstPupOfYear(myDog.id)
+      const isFirst = claimFirstPupOfYear(activeDog.id)
       if (isFirst) {
-        earnHolidayBadge(myDog.id, 'first-pup-of-year')
+        earnHolidayBadge(activeDog.id, 'first-pup-of-year')
         primaryBadge = 'first-pup-of-year'
         // Still award new-year-pup too if in list
       } else {
@@ -126,21 +127,24 @@ export default function CheckIn() {
     }
 
     for (const badge of holidayBadges) {
-      earnHolidayBadge(myDog.id, badge)
+      earnHolidayBadge(activeDog.id, badge)
     }
     setEarnedBadge(primaryBadge)
 
     // Record co-checkins with pals at same park (Friends for Life)
     if (selectedPark) {
       for (const pal of palDogs) {
-        recordCoCheckin(myDog.id, pal.id, selectedPark.id)
+        recordCoCheckin(activeDog.id, pal.id, selectedPark.id)
       }
     }
+    // Update live check-in state so the whole app knows
+    checkIn(selectedPark?.id ?? null, selectedPark?.name ?? null, selectedVibe, selectedConditions)
+
     // Create a feed post for this check-in
     addFeedPost({
       id: `checkin-${Date.now()}`,
       type: 'checkin',
-      dogId: myDog.id,
+      dogId: activeDog.id,
       photoUrl: photoUrl ?? null,
       caption: null,
       parkId: selectedPark?.id ?? null,
@@ -152,7 +156,7 @@ export default function CheckIn() {
     if (addToStory) {
       addStory({
         id: `story-checkin-${Date.now()}`,
-        dogId: myDog.id,
+        dogId: activeDog.id,
         photoUrl: photoUrl ?? null,
         caption: selectedVibe
           ? `${vibeConfig[selectedVibe].emoji} ${selectedVibe} at ${selectedPark?.name}`
@@ -184,7 +188,7 @@ export default function CheckIn() {
 
           <h1 className="text-2xl font-black text-gray-900">You're in!</h1>
           <p className="text-sm text-gray-500 mt-1">
-            <span className="font-semibold text-gray-700">{myDog.name}</span> checked in at
+            <span className="font-semibold text-gray-700">{activeDog.name}</span> checked in at
           </p>
           <p className="text-base font-bold text-[#1D9E75] mt-0.5">{selectedPark?.name}</p>
 
@@ -211,7 +215,7 @@ export default function CheckIn() {
 
           <div className="mt-6 px-4 py-3 bg-white rounded-2xl border border-gray-100 w-full shadow-sm">
             <p className="text-xs text-gray-500">
-              <span className="font-bold text-gray-700">{myDog.stats.followers} followers</span> were notified 🔔
+              <span className="font-bold text-gray-700">{activeDog.stats.followers} followers</span> were notified 🔔
             </p>
           </div>
 
@@ -233,7 +237,7 @@ export default function CheckIn() {
             See who's here
           </button>
           <button
-            onClick={() => navigate('/home')}
+            onClick={() => { checkOut(); navigate('/home') }}
             className="w-full py-3.5 rounded-2xl border-2 border-gray-200 text-gray-700 font-bold text-sm active:scale-95 transition-transform"
           >
             Check out
@@ -277,7 +281,7 @@ export default function CheckIn() {
         {/* Step 1: Vibe, conditions, and optional photo */}
         {step === 1 && (
           <>
-            <h1 className="text-xl font-black text-gray-900 mb-1">How's {myDog.name} feeling?</h1>
+            <h1 className="text-xl font-black text-gray-900 mb-1">How's {activeDog.name} feeling?</h1>
             <p className="text-sm text-gray-500 mb-5">Helps friends know what to expect</p>
 
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Today's vibe</p>
@@ -347,8 +351,8 @@ export default function CheckIn() {
               <div className="flex items-center gap-3 mb-4">
                 <DogAvatar dog={myDog} size="md" />
                 <div>
-                  <p className="font-bold text-gray-900">{myDog.name}</p>
-                  <p className="text-xs text-gray-500">{myDog.breed} · {myDog.age}yr</p>
+                  <p className="font-bold text-gray-900">{activeDog.name}</p>
+                  <p className="text-xs text-gray-500">{activeDog.breed} · {activeDog.age}yr</p>
                 </div>
               </div>
 
@@ -377,7 +381,7 @@ export default function CheckIn() {
             <div className="mt-4 px-4 py-3 bg-[#e8f7f2] rounded-2xl border border-[#c3e9da] flex items-center gap-2">
               <span>🔔</span>
               <p className="text-sm text-[#156844]">
-                <span className="font-bold">{myDog.stats.followers} followers</span> will be notified
+                <span className="font-bold">{activeDog.stats.followers} followers</span> will be notified
                 {photoUrl && <span className="text-[#1D9E75]"> · Photo included 📸</span>}
               </p>
             </div>

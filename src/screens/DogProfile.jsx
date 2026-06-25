@@ -97,10 +97,12 @@ export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { nikoLive } = useNiko()
-  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate } = useApp()
+  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate, myDogLive, checkOut } = useApp()
   const photoInputRef = useRef(null)
 
-  const allDogs = [nikoLive, ...followedDogs, myDog]
+  // Use live version for my own dog so check-in status, name, and history are always current
+  const resolvedMyDog = myDogLive ?? myDog
+  const allDogs = [nikoLive, ...followedDogs, resolvedMyDog]
   const dog = allDogs.find(d => d.id === id)
 
   const [following, setFollowing] = useState(id !== myDog.id)
@@ -376,6 +378,16 @@ export default function DogProfile() {
                 📅 Request a playdate
               </button>
             </div>
+          )}
+
+          {/* Check out button when I'm at a park */}
+          {isMe && dog.status === 'checked-in' && (
+            <button
+              onClick={() => { checkOut(); navigate('/home') }}
+              className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-600 bg-gray-50 active:scale-95 transition-all"
+            >
+              👋 Check out of {dog.park}
+            </button>
           )}
 
           {/* Customize profile button (my dog only) */}

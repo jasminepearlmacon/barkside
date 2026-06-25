@@ -710,7 +710,8 @@ function July4FireworksBurst() {
 export default function Home() {
   const navigate = useNavigate()
   const { nikoLive, boneParkId, isGoldenBone, isDoubleBone, secondBoneParkId } = useNiko()
-  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife, notifReadIds, playdates } = useApp()
+  const { boneWon, feedPosts, stories, viewedStories, coCheckins, getFriendsForLife, notifReadIds, playdates, myDogLive } = useApp()
+  const activeDog = myDogLive ?? myDog
   const { theme, activeThemeKey } = useSeason()
   const [showCompose, setShowCompose] = useState(false)
   const [viewerStories, setViewerStories] = useState([])
@@ -735,7 +736,11 @@ export default function Home() {
   }, [])
 
   const allPals = [nikoLive, ...followedDogs]
-  const checkedIn = allPals.filter(d => d.status === 'checked-in')
+  // Include my dog in checked-in list when I'm at a park
+  const checkedIn = [
+    ...allPals.filter(d => d.status === 'checked-in'),
+    ...(activeDog.status === 'checked-in' ? [activeDog] : []),
+  ]
   const recentlyOut = followedDogs.filter(d => d.status === 'checked-out')
   const storyDogs = allPals.slice(0, 7)
   const palParks = [...new Set(checkedIn.map(d => d.park))]
@@ -751,13 +756,13 @@ export default function Home() {
   const packPark = packParkId ? parks.find(p => p.id === packParkId) : null
   const packDogs = packParkId ? checkedIn.filter(d => d.parkId === packParkId) : []
 
-  const allDogsForCelebrations = [myDog, ...allPals]
+  const allDogsForCelebrations = [activeDog, ...allPals]
   const birthdayDogs = allDogsForCelebrations.filter(d => d.birthday === TODAY_MD)
   const gotchaDogs = allDogsForCelebrations.filter(d => d.gotchaDay === TODAY_MD)
 
   const boneWinner = boneWon ? allPals.find(d => d.id === boneWon.winnerId) : null
 
-  const allDogs = [nikoLive, ...followedDogs, myDog]
+  const allDogs = [nikoLive, ...followedDogs, activeDog]
   const cutoff24h = Date.now() - 24 * 60 * 60 * 1000
   const dogStoriesMap = {}
   for (const story of stories.filter(s => new Date(s.createdAt).getTime() > cutoff24h)) {
@@ -850,7 +855,7 @@ export default function Home() {
 
   // Friends for Life celebration posts (pre-seeded demo data)
   const allDogsMap = {}
-  for (const d of [nikoLive, ...followedDogs, myDog]) allDogsMap[d.id] = d
+  for (const d of [nikoLive, ...followedDogs, activeDog]) allDogsMap[d.id] = d
   const shownFFL = new Set()
   for (const [key, data] of Object.entries(coCheckins)) {
     const tier = getFriendshipTier(data.count)
@@ -938,7 +943,7 @@ export default function Home() {
             {hasUnread && <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full" />}
           </Link>
           <Link to="/me">
-            <DogAvatar dog={myDog} size="sm" />
+            <DogAvatar dog={activeDog} size="sm" showStatus />
           </Link>
         </div>
       </div>
@@ -1036,12 +1041,12 @@ export default function Home() {
           .filter(pd => pd.status !== 'declined' && new Date(`${pd.date}T23:59:00`) >= now)
           .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))[0]
         if (!next) return null
-        const allDogsList = [myDog, nikoLive, ...followedDogs]
-        const otherDogId = next.fromDogId === myDog.id ? next.toDogId : next.fromDogId
+        const allDogsList = [activeDog, nikoLive, ...followedDogs]
+        const otherDogId = next.fromDogId === activeDog.id ? next.toDogId : next.fromDogId
         const otherDog = allDogsList.find(d => d.id === otherDogId)
         const park = parks.find(p => p.id === next.parkId)
         if (!otherDog || !park) return null
-        const isIncoming = next.toDogId === myDog.id && next.status === 'pending'
+        const isIncoming = next.toDogId === activeDog.id && next.status === 'pending'
         return (
           <Link to="/playdates" className="mx-4 mt-3 flex items-center gap-3 bg-white rounded-2xl border border-emerald-100 px-4 py-3 shadow-sm active:opacity-80">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-xl flex-shrink-0">📅</div>
