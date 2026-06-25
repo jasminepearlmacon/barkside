@@ -42,10 +42,9 @@ function ProgressDots({ step, total }) {
 }
 
 // ─── Step 1: Welcome ─────────────────────────────────────────────────────────
-function StepWelcome({ onNext }) {
+function StepWelcome({ onNext, onSignIn }) {
   return (
     <div className="flex flex-col h-full">
-      {/* Single dark gradient at the bottom only — nowhere else */}
       <div
         className="absolute inset-x-0 bottom-0 pointer-events-none"
         style={{
@@ -54,11 +53,7 @@ function StepWelcome({ onNext }) {
           zIndex: 1,
         }}
       />
-
-      {/* Full art breathes — nothing here */}
       <div className="flex-1" />
-
-      {/* Everything lives at the bottom */}
       <div className="relative px-8 pb-12 text-center" style={{ zIndex: 2 }}>
         <h1
           style={{
@@ -79,8 +74,106 @@ function StepWelcome({ onNext }) {
         >
           Get started
         </button>
-        <p className="mt-4 text-white/35 text-sm">Already have an account? Sign in</p>
+        <button
+          onClick={onSignIn}
+          className="mt-4 text-white/50 text-sm active:text-white/80 transition-colors"
+        >
+          Already have an account? <span className="underline underline-offset-2">Sign in</span>
+        </button>
       </div>
+    </div>
+  )
+}
+
+// ─── Sign In ──────────────────────────────────────────────────────────────────
+function SignInSheet({ onSuccess, onBack }) {
+  const { userAccount, completeOnboarding, myDogProfile, onboardingComplete } = useApp()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState(null)
+
+  const handleSignIn = () => {
+    setError(null)
+    if (!email.trim() || !password) {
+      setError('Please enter your email and password.')
+      return
+    }
+    // Check against stored account if one exists
+    if (userAccount) {
+      if (email.trim().toLowerCase() !== userAccount.email.toLowerCase()) {
+        setError('No account found with that email.')
+        return
+      }
+      // Password is not stored in plain text in a real app — for this demo we just accept any input
+    }
+    // Mark onboarding complete so they get in
+    if (!onboardingComplete) {
+      completeOnboarding(myDogProfile ?? { name: 'My Dog', breed: '', age: 1, sex: 'male', personality: [], homeParkIds: [] })
+    }
+    onSuccess()
+  }
+
+  return (
+    <div className="flex flex-col h-full px-5 pt-6 pb-8">
+      <button onClick={onBack} className="text-gray-400 text-sm font-medium self-start mb-6">← Back</button>
+      <h2 className="text-2xl font-black text-gray-900 mb-1">Welcome back 🐾</h2>
+      <p className="text-sm text-gray-500 mb-6">Sign in to your Barkside account</p>
+
+      <label className="block mb-4">
+        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Email</span>
+        <input
+          type="email"
+          value={email}
+          onChange={e => { setEmail(e.target.value); setError(null) }}
+          placeholder="you@example.com"
+          autoComplete="email"
+          className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#1D9E75]/30"
+        />
+      </label>
+
+      <label className="block mb-2">
+        <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Password</span>
+        <div className="relative">
+          <input
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={e => { setPassword(e.target.value); setError(null) }}
+            placeholder="Your password"
+            autoComplete="current-password"
+            className="w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 focus:ring-[#1D9E75]/30"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(v => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold"
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        </div>
+      </label>
+
+      <button className="text-xs text-[#1D9E75] font-semibold self-start mb-6">Forgot password?</button>
+
+      {error && (
+        <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600 font-medium">
+          {error}
+        </div>
+      )}
+
+      <div className="flex-1" />
+
+      <button
+        onClick={handleSignIn}
+        className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95"
+        style={{ background: '#1D9E75' }}
+      >
+        Sign in
+      </button>
+      <p className="text-center text-xs text-gray-400 mt-4">
+        Don't have an account?{' '}
+        <button onClick={onBack} className="text-[#1D9E75] font-semibold">Sign up</button>
+      </p>
     </div>
   )
 }
@@ -577,6 +670,7 @@ export default function Onboarding() {
   const { completeOnboarding, setDogPhoto, setProfileCustomization } = useApp()
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
+  const [signingIn, setSigningIn] = useState(false)
 
   // Account data
   const [accountData, setAccountData] = useState({
@@ -651,17 +745,14 @@ export default function Onboarding() {
 
   const isWelcome = step === 0
   const isNiko = step === STEPS.length - 1
-  const showBg = isWelcome || isNiko
+  const showBg = (isWelcome && !signingIn) || isNiko
 
   return (
-    <div
-      className="fixed inset-0 z-[150] flex items-center justify-center bg-gray-200"
-    >
+    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-gray-200">
       <div
         className="w-full max-w-[390px] flex flex-col relative overflow-hidden"
         style={{ height: '100dvh' }}
       >
-        {/* Background image on welcome and niko steps */}
         {showBg && (
           <img
             src={splashBg}
@@ -671,40 +762,49 @@ export default function Onboarding() {
           />
         )}
 
-        {/* White card for form steps */}
         {!showBg && (
           <div className="absolute inset-0 bg-gray-50" />
         )}
 
-        {/* Content */}
         <div className="relative z-10 flex flex-col h-full">
-          {/* Header (non-welcome steps) */}
-          {!isWelcome && (
-            <div className={`px-5 pt-4 pb-3 ${isNiko ? '' : 'bg-white border-b border-gray-100'}`}>
-              {!isNiko && (
-                <div className="flex items-center justify-between mb-3">
-                  {step > 1 ? (
-                    <button onClick={() => setStep(s => s - 1)} className="text-gray-400 text-sm font-medium p-1">
-                      ← Back
-                    </button>
-                  ) : <div />}
-                  <span className="text-xs text-gray-400 font-medium">{step} of {STEPS.length - 2}</span>
-                </div>
-              )}
-              <ProgressDots step={step - 1} total={STEPS.length - 1} />
-            </div>
+          {/* Sign-in mode */}
+          {signingIn && (
+            <SignInSheet
+              onSuccess={() => navigate('/home', { replace: true })}
+              onBack={() => setSigningIn(false)}
+            />
           )}
 
-          {/* Step content */}
-          <div className="flex-1 overflow-hidden flex flex-col">
-            {step === 0 && <StepWelcome onNext={next} />}
-            {step === 1 && <StepAccount data={accountData} onChange={updateAccount} onNext={next} />}
-            {step === 2 && <StepAddDog data={dogData} onChange={updateDog} onNext={next} />}
-            {step === 3 && <StepPersonality selected={personality} onToggle={togglePersonality} onNext={next} />}
-            {step === 4 && <StepParks selected={selectedParks} onToggle={togglePark} onNext={next} />}
-            {step === 5 && <StepCustomize data={customization} onChange={updateCustom} onNext={next} />}
-            {step === 6 && <StepMeetNiko dogName={dogData.name} onFinish={finish} />}
-          </div>
+          {/* Normal onboarding flow */}
+          {!signingIn && (
+            <>
+              {!isWelcome && (
+                <div className={`px-5 pt-4 pb-3 ${isNiko ? '' : 'bg-white border-b border-gray-100'}`}>
+                  {!isNiko && (
+                    <div className="flex items-center justify-between mb-3">
+                      {step > 1 ? (
+                        <button onClick={() => setStep(s => s - 1)} className="text-gray-400 text-sm font-medium p-1">
+                          ← Back
+                        </button>
+                      ) : <div />}
+                      <span className="text-xs text-gray-400 font-medium">{step} of {STEPS.length - 2}</span>
+                    </div>
+                  )}
+                  <ProgressDots step={step - 1} total={STEPS.length - 1} />
+                </div>
+              )}
+
+              <div className="flex-1 overflow-hidden flex flex-col">
+                {step === 0 && <StepWelcome onNext={next} onSignIn={() => setSigningIn(true)} />}
+                {step === 1 && <StepAccount data={accountData} onChange={updateAccount} onNext={next} />}
+                {step === 2 && <StepAddDog data={dogData} onChange={updateDog} onNext={next} />}
+                {step === 3 && <StepPersonality selected={personality} onToggle={togglePersonality} onNext={next} />}
+                {step === 4 && <StepParks selected={selectedParks} onToggle={togglePark} onNext={next} />}
+                {step === 5 && <StepCustomize data={customization} onChange={updateCustom} onNext={next} />}
+                {step === 6 && <StepMeetNiko dogName={dogData.name} onFinish={finish} />}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
