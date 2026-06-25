@@ -9,6 +9,7 @@ import { ChevronLeftIcon, MessageIcon } from '../components/Icons'
 import { followedDogs, myDog, vibeConfig, milestoneTypes, parks } from '../data/sample'
 import { profileThemes, profileOverlays, accentColors, getFriendshipTier } from '../utils/season'
 import ProfileCustomizer from '../components/ProfileCustomizer'
+import DogCardSheet from '../components/DogCardSheet'
 import { useNiko } from '../context/NikoContext'
 import { useApp } from '../context/AppContext'
 
@@ -241,6 +242,7 @@ export default function DogProfile() {
   const [showWrapped, setShowWrapped] = useState(false)
   const [wrappedYear, setWrappedYear] = useState(new Date().getFullYear() - 1)
   const [profileTab, setProfileTab] = useState('posts')
+  const [showDogCard, setShowDogCard] = useState(false)
 
   const handlePhotoFile = (e) => {
     const file = e.target.files?.[0]
@@ -515,6 +517,17 @@ export default function DogProfile() {
               className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-600 bg-gray-50 active:scale-95 transition-all"
             >
               👋 Check out of {dog.park}
+            </button>
+          )}
+
+          {/* Share Dog Card button (my dog only) */}
+          {isMe && (
+            <button
+              onClick={() => setShowDogCard(true)}
+              className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 active:scale-95 transition-all"
+              style={{ borderColor: `${accentColor}50`, color: accentColor, background: `${accentColor}10` }}
+            >
+              🐾 Share my Dog Card
             </button>
           )}
 
@@ -821,6 +834,20 @@ export default function DogProfile() {
 
       {showWrapped && (
         <BarksideWrapped dog={dog} year={wrappedYear} onClose={() => setShowWrapped(false)} />
+      )}
+
+      {showDogCard && (
+        <DogCardSheet
+          dog={dog}
+          accentColor={accentColor}
+          profileThemeStyle={profileTheme.style}
+          profileOverlayStyle={profileOverlay?.style ?? null}
+          profileEmoji={profileEmoji}
+          lifeFriends={lifeFriends}
+          allDogsList={allDogsList}
+          boneStreak={streak}
+          onClose={() => setShowDogCard(false)}
+        />
       )}
     </div>
   )
