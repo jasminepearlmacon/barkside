@@ -475,25 +475,25 @@ export default function DogProfile() {
       {/* Hero with profile theme background + optional overlay */}
       <div className="pb-4 relative overflow-hidden" style={profileTheme.style}>
         {profileOverlay && (
-          <div className="absolute inset-0 pointer-events-none" style={profileOverlay.style} />
+          <div className="absolute inset-0 pointer-events-none" style={{ ...profileOverlay.style, opacity: 0.5 }} />
         )}
         <div className="relative z-10 flex flex-col items-center pt-6 pb-2 px-4">
-          <div className="relative">
-            <DogAvatar dog={dog} size="xl" showStatus />
+          <div className="relative" style={{ filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.28))' }}>
+            <DogAvatar dog={dog} size="2xl" showStatus />
             {dog.status === 'checked-in' && (
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-                <span className="text-white text-[10px] font-black">✓</span>
+              <div className="absolute -bottom-1 -right-1 w-7 h-7 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                <span className="text-white text-[11px] font-black">✓</span>
               </div>
             )}
             {isMe && (
               <>
                 <button
                   onClick={() => photoInputRef.current?.click()}
-                  className="absolute bottom-0 right-0 w-8 h-8 rounded-full border-2 border-white flex items-center justify-center shadow-md active:scale-90 transition-transform"
+                  className="absolute bottom-1 right-1 w-9 h-9 rounded-full border-2 border-white flex items-center justify-center shadow-md active:scale-90 transition-transform"
                   style={{ background: accentColor }}
                   title="Change profile photo"
                 >
-                  <span className="text-sm">📷</span>
+                  <span className="text-base">📷</span>
                 </button>
                 <input
                   ref={photoInputRef}
@@ -619,7 +619,7 @@ export default function DogProfile() {
             </div>
           )}
 
-          {/* Actions */}
+          {/* Actions — visitor profile */}
           {!isMe && (
             <div className="flex flex-col gap-2 mt-4 w-full">
               <div className="flex gap-3">
@@ -645,51 +645,73 @@ export default function DogProfile() {
               >
                 📅 Request a playdate
               </button>
+              <button
+                onClick={() => setShowLostModal(true)}
+                className={`w-full py-2 rounded-2xl font-semibold text-xs border active:scale-95 transition-all ${
+                  isLost
+                    ? 'bg-red-600 text-white border-red-600'
+                    : 'border-red-200 text-red-400 bg-red-50/60'
+                }`}
+              >
+                {isLost ? '🚨 Manage Lost Dog Alert' : '🚨 Report Lost Dog'}
+              </button>
             </div>
           )}
 
-          {/* Check out button when I'm at a park */}
-          {isMe && dog.status === 'checked-in' && (
-            <button
-              onClick={() => { checkOut(); navigate('/home') }}
-              className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-gray-200 text-gray-600 bg-gray-50 active:scale-95 transition-all"
-            >
-              👋 Check out of {dog.park}
-            </button>
-          )}
-
-          {/* Share Dog Card button (my dog only) */}
+          {/* Actions — my own profile */}
           {isMe && (
-            <button
-              onClick={() => setShowDogCard(true)}
-              className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 active:scale-95 transition-all"
-              style={{ borderColor: `${accentColor}50`, color: accentColor, background: `${accentColor}10` }}
-            >
-              🐾 Share my Dog Card
-            </button>
-          )}
+            <div className="mt-4 w-full flex flex-col gap-3">
+              {/* Primary action */}
+              {dog.status === 'checked-in' ? (
+                <button
+                  onClick={() => { checkOut(); navigate('/home') }}
+                  className="w-full py-4 rounded-2xl font-black text-base text-white active:scale-95 transition-all"
+                  style={{ background: accentColor, boxShadow: `0 6px 20px ${accentColor}50` }}
+                >
+                  👋 Check out of {dog.park}
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate('/home')}
+                  className="w-full py-4 rounded-2xl font-black text-base text-white active:scale-95 transition-all"
+                  style={{ background: accentColor, boxShadow: `0 6px 20px ${accentColor}50` }}
+                >
+                  🐾 Check in at a park
+                </button>
+              )}
 
-          {/* Customize profile button (my dog only) */}
-          {isMe && (
-            <button
-              onClick={() => setShowCustomize(true)}
-              className="mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 border-purple-200 text-purple-600 bg-purple-50 active:scale-95 transition-all"
-            >
-              🎨 Customize Profile
-            </button>
+              {/* Secondary icon row */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowDogCard(true)}
+                  className="flex-1 flex flex-col items-center gap-1 py-3 rounded-2xl bg-white/70 border border-black/8 active:scale-95 transition-transform"
+                >
+                  <span className="text-xl">🐾</span>
+                  <span className="text-[10px] font-semibold text-gray-600">Share Card</span>
+                </button>
+                <button
+                  onClick={() => setShowCustomize(true)}
+                  className="flex-1 flex flex-col items-center gap-1 py-3 rounded-2xl bg-white/70 border border-black/8 active:scale-95 transition-transform"
+                >
+                  <span className="text-xl">🎨</span>
+                  <span className="text-[10px] font-semibold text-gray-600">Customize</span>
+                </button>
+                <button
+                  onClick={() => setShowLostModal(true)}
+                  className={`flex-1 flex flex-col items-center gap-1 py-3 rounded-2xl border active:scale-95 transition-transform ${
+                    isLost
+                      ? 'bg-red-100 border-red-200'
+                      : 'bg-white/70 border-black/8'
+                  }`}
+                >
+                  <span className="text-xl">🚨</span>
+                  <span className={`text-[10px] font-semibold ${isLost ? 'text-red-600' : 'text-gray-600'}`}>
+                    {isLost ? 'Lost Alert' : 'Lost Dog'}
+                  </span>
+                </button>
+              </div>
+            </div>
           )}
-
-          {/* Lost Dog Alert button */}
-          <button
-            onClick={() => setShowLostModal(true)}
-            className={`mt-3 w-full py-2.5 rounded-2xl font-bold text-sm border-2 active:scale-95 transition-all ${
-              isLost
-                ? 'bg-red-600 text-white border-red-600'
-                : 'border-red-200 text-red-500 bg-red-50'
-            }`}
-          >
-            {isLost ? '🚨 Manage Lost Dog Alert' : '🚨 Report Lost Dog'}
-          </button>
         </div>
 
         {/* Stats row */}

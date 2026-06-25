@@ -6,6 +6,7 @@ const sizeMap = {
   md: 'w-12 h-12 text-base',
   lg: 'w-16 h-16 text-xl',
   xl: 'w-24 h-24 text-3xl',
+  '2xl': 'w-32 h-32 text-5xl',
 }
 
 const pawSizeMap = {
@@ -14,6 +15,7 @@ const pawSizeMap = {
   md: 'text-xl',
   lg: 'text-2xl',
   xl: 'text-4xl',
+  '2xl': 'text-6xl',
 }
 
 const dotSizeMap = {
@@ -22,6 +24,7 @@ const dotSizeMap = {
   md: 'w-3 h-3 border-2',
   lg: 'w-3.5 h-3.5 border-2',
   xl: 'w-4 h-4 border-2',
+  '2xl': 'w-5 h-5 border-2',
 }
 
 const statusDotColor = {

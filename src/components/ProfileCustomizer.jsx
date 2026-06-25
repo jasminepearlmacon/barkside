@@ -137,13 +137,17 @@ export default function ProfileCustomizer({ dog, current, onSave, onClose }) {
                     {ov && (
                       <div className="absolute inset-0 pointer-events-none" style={ov.style} />
                     )}
-                    {/* Mini avatar placeholder */}
-                    <div className="relative z-10 flex flex-col items-center pt-3">
+                    {/* Mini avatar — user's own dog photo */}
+                    <div className="relative z-10 flex flex-col items-center pt-2.5">
                       <div
-                        className="w-8 h-8 rounded-full border-2 bg-white/80 flex items-center justify-center text-base"
-                        style={{ borderColor: layout.accentColor }}
+                        className="rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                        style={{
+                          width: 36, height: 36,
+                          border: `2px solid ${layout.accentColor}`,
+                          boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+                        }}
                       >
-                        {layout.profileEmoji ?? '🐾'}
+                        <DogAvatar dog={dog} size="sm" />
                       </div>
                       <div className="mt-1 w-5 h-1 rounded-full" style={{ background: layout.accentColor }} />
                       <div className="mt-0.5 w-8 h-1.5 rounded-full bg-white/60" />
