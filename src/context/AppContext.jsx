@@ -102,9 +102,13 @@ export function AppProvider({ children }) {
   // firstPupOfYear: { [year]: dogId } — only one per year ever
   const [firstPupOfYear, setFirstPupOfYear] = useState(() => loadStorage()?.firstPupOfYear ?? {})
 
-  // Onboarding
+  // Onboarding — also accepts a session-only sign-in (sessionStorage, no localStorage write)
   const [onboardingComplete, setOnboardingComplete] = useState(() => {
-    try { return loadStorage()?.onboardingComplete ?? false } catch { return false }
+    try {
+      return loadStorage()?.onboardingComplete
+        || sessionStorage.getItem('barkside_session') === '1'
+        || false
+    } catch { return false }
   })
   const [myDogProfile, setMyDogProfileRaw] = useState(() => {
     try { return loadStorage()?.myDogProfile ?? null } catch { return null }
@@ -154,8 +158,15 @@ export function AppProvider({ children }) {
   const resetOnboarding = useCallback(() => {
     setOnboardingComplete(false)
     setMyDogProfileRaw(null)
+    try { sessionStorage.removeItem('barkside_session') } catch { /* ignore */ }
     persist({ onboardingComplete: false, myDogProfile: null })
   }, [persist])
+
+  // Sign in for this session only — no localStorage write, clears on tab close
+  const sessionSignIn = useCallback(() => {
+    try { sessionStorage.setItem('barkside_session', '1') } catch { /* ignore */ }
+    setOnboardingComplete(true)
+  }, [])
 
   const markNotifRead = useCallback((id) => {
     setNotifReadIds(prev => {
@@ -461,7 +472,7 @@ export function AppProvider({ children }) {
       coCheckins, recordCoCheckin, getFriendship, getFriendsForLife,
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
       notifReadIds, markNotifRead, markAllNotifsRead,
-      onboardingComplete, myDogProfile, userAccount, completeOnboarding, resetOnboarding,
+      onboardingComplete, myDogProfile, userAccount, completeOnboarding, resetOnboarding, sessionSignIn,
       myCheckin, myDogLive, checkIn, checkOut, myCheckInHistory,
       playdates, addPlaydate, updatePlaydate,
     }}>

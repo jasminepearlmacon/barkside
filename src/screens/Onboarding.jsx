@@ -87,10 +87,11 @@ function StepWelcome({ onNext, onSignIn }) {
 
 // ─── Sign In ──────────────────────────────────────────────────────────────────
 function SignInSheet({ onSuccess, onBack }) {
-  const { userAccount, completeOnboarding, myDogProfile, onboardingComplete } = useApp()
+  const { userAccount, completeOnboarding, sessionSignIn, myDogProfile, onboardingComplete } = useApp()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [staySignedIn, setStaySignedIn] = useState(true)
   const [error, setError] = useState(null)
 
   const handleSignIn = () => {
@@ -99,17 +100,20 @@ function SignInSheet({ onSuccess, onBack }) {
       setError('Please enter your email and password.')
       return
     }
-    // Check against stored account if one exists
     if (userAccount) {
       if (email.trim().toLowerCase() !== userAccount.email.toLowerCase()) {
         setError('No account found with that email.')
         return
       }
-      // Password is not stored in plain text in a real app — for this demo we just accept any input
     }
-    // Mark onboarding complete so they get in
-    if (!onboardingComplete) {
-      completeOnboarding(myDogProfile ?? { name: 'My Dog', breed: '', age: 1, sex: 'male', personality: [], homeParkIds: [] })
+    if (staySignedIn) {
+      // Persist to localStorage — stays signed in across browser restarts
+      if (!onboardingComplete) {
+        completeOnboarding(myDogProfile ?? { name: 'My Dog', breed: '', age: 1, sex: 'male', personality: [], homeParkIds: [] })
+      }
+    } else {
+      // Session only — clears when the tab closes
+      sessionSignIn()
     }
     onSuccess()
   }
@@ -153,7 +157,25 @@ function SignInSheet({ onSuccess, onBack }) {
         </div>
       </label>
 
-      <button className="text-xs text-[#1D9E75] font-semibold self-start mb-6">Forgot password?</button>
+      <div className="flex items-center justify-between mb-6">
+        <button className="text-xs text-[#1D9E75] font-semibold">Forgot password?</button>
+        <button
+          type="button"
+          onClick={() => setStaySignedIn(v => !v)}
+          className="flex items-center gap-2 text-sm text-gray-600"
+        >
+          <div
+            className="w-11 h-6 rounded-full transition-colors duration-200 flex items-center px-0.5"
+            style={{ background: staySignedIn ? '#1D9E75' : '#D1D5DB' }}
+          >
+            <div
+              className="w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"
+              style={{ transform: staySignedIn ? 'translateX(20px)' : 'translateX(0)' }}
+            />
+          </div>
+          <span className="text-xs font-semibold text-gray-600">Stay signed in</span>
+        </button>
+      </div>
 
       {error && (
         <div className="mb-4 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600 font-medium">
