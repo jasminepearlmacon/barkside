@@ -47,6 +47,133 @@ function formatHistoryDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+function PostDetailModal({ post, dog, accentColor, onClose }) {
+  const { addFeedPost } = useApp()
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-black" onClick={onClose}>
+      <div className="flex items-center gap-3 px-4 py-3 safe-top" onClick={e => e.stopPropagation()}>
+        <button onClick={onClose} className="text-white p-1 -ml-1">
+          <ChevronLeftIcon className="w-6 h-6" />
+        </button>
+        <div className="flex items-center gap-2 flex-1">
+          <DogAvatar dog={dog} size="sm" />
+          <div>
+            <p className="font-bold text-white text-sm leading-tight">{dog.name}</p>
+            <p className="text-[11px] text-white/50">{dog.breed}</p>
+          </div>
+        </div>
+        <span className="text-[11px] text-white/40">
+          {(() => {
+            const d = new Date(post.createdAt)
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+          })()}
+        </span>
+      </div>
+
+      <div className="flex-1 overflow-y-auto bg-white" onClick={e => e.stopPropagation()}>
+        {post.photoUrl && (
+          <img src={post.photoUrl} alt="" className="w-full aspect-square object-cover" />
+        )}
+        <div className="px-4 pt-3 pb-6">
+          <div className="flex items-center gap-3 mb-3">
+            <DogAvatar dog={dog} size="md" />
+            <div>
+              <p className="font-bold text-gray-900 text-sm">{dog.name}</p>
+              <p className="text-[11px] text-gray-400">{dog.breed} · {dog.age}yr</p>
+            </div>
+          </div>
+          {post.caption && (
+            <p className="text-sm text-gray-800 leading-relaxed mb-3">{post.caption}</p>
+          )}
+          {post.parkName && (
+            <p className="text-xs font-semibold mb-3" style={{ color: accentColor }}>📍 {post.parkName}</p>
+          )}
+          {post.vibe && (
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 mb-3">
+              {post.vibe}
+            </span>
+          )}
+          <div className="flex items-center gap-4 pt-3 border-t border-gray-100">
+            <BarkButton dogId={post.id} baseCount={0} />
+            <button className="flex items-center gap-1.5 text-gray-400">
+              <MessageIcon className="w-5 h-5" />
+              <span className="text-sm">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function PostsSection({ dog, accentColor = '#1D9E75', isMe }) {
+  const { feedPosts } = useApp()
+  const [selectedPost, setSelectedPost] = useState(null)
+
+  const myPosts = feedPosts.filter(p => p.dogId === dog.id).sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  )
+
+  if (myPosts.length === 0) {
+    return (
+      <div className="bg-white mt-3 px-4 py-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+          <span className="text-gray-400">Posts</span>
+        </h3>
+        <div className="flex flex-col items-center py-8 text-center">
+          <span className="text-3xl mb-2">📸</span>
+          <p className="text-sm font-semibold text-gray-600">No posts yet</p>
+          {isMe && <p className="text-xs text-gray-400 mt-1">Share a moment from the park!</p>}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="bg-white mt-3 px-4 py-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider mb-3 flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: accentColor }} />
+          <span className="text-gray-400">Posts · {myPosts.length}</span>
+        </h3>
+        <div className="grid grid-cols-3 gap-0.5 -mx-4">
+          {myPosts.map(post => (
+            <button
+              key={post.id}
+              onClick={() => setSelectedPost(post)}
+              className="relative aspect-square overflow-hidden bg-gray-100 active:opacity-80 transition-opacity"
+            >
+              {post.photoUrl ? (
+                <img src={post.photoUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center p-2"
+                  style={{ background: `${accentColor}12` }}>
+                  <p className="text-[10px] text-gray-500 font-medium text-center leading-tight line-clamp-4">
+                    {post.caption}
+                  </p>
+                </div>
+              )}
+              {post.photoUrl && post.caption && (
+                <div className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-black/40 to-transparent" />
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {selectedPost && (
+        <PostDetailModal
+          post={selectedPost}
+          dog={dog}
+          accentColor={accentColor}
+          onClose={() => setSelectedPost(null)}
+        />
+      )}
+    </>
+  )
+}
+
 function ParkHistorySection({ dog, accentColor = '#1D9E75' }) {
   const navigate = useNavigate()
   const history = dog.parkHistory ?? []
@@ -97,7 +224,7 @@ export default function DogProfile() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { nikoLive } = useNiko()
-  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate, myDogLive, checkOut } = useApp()
+  const { lostDogs, setDogPhoto, zoomieState, boneStreaks, holidayBadgesEarned, moodStatuses, setMoodStatus, profileCustomizations, setProfileCustomization, getFriendsForLife, addPlaydate, myDogLive, checkOut, feedPosts } = useApp()
   const photoInputRef = useRef(null)
 
   // Use live version for my own dog so check-in status, name, and history are always current
@@ -113,6 +240,7 @@ export default function DogProfile() {
   const [editingMood, setEditingMood] = useState(false)
   const [showWrapped, setShowWrapped] = useState(false)
   const [wrappedYear, setWrappedYear] = useState(new Date().getFullYear() - 1)
+  const [profileTab, setProfileTab] = useState('posts')
 
   const handlePhotoFile = (e) => {
     const file = e.target.files?.[0]
@@ -636,8 +764,35 @@ export default function DogProfile() {
         </div>
       )}
 
-      {/* Park History */}
-      <ParkHistorySection dog={dog} accentColor={accentColor} />
+      {/* Posts / Park History tab switcher */}
+      <div className="bg-white mt-3 border-b border-gray-100">
+        <div className="flex">
+          {[
+            { key: 'posts', label: '⊞ Posts' },
+            { key: 'history', label: '📍 History' },
+          ].map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => setProfileTab(tab.key)}
+              className={`flex-1 py-3 text-xs font-bold tracking-wide uppercase transition-colors ${
+                profileTab === tab.key
+                  ? 'border-b-2 text-gray-900'
+                  : 'text-gray-400'
+              }`}
+              style={profileTab === tab.key ? { borderColor: accentColor } : {}}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {profileTab === 'posts' && (
+        <PostsSection dog={dog} accentColor={accentColor} isMe={isMe} />
+      )}
+      {profileTab === 'history' && (
+        <ParkHistorySection dog={dog} accentColor={accentColor} />
+      )}
 
       {showLostModal && (
         <LostDogModal dog={dog} onClose={() => setShowLostModal(false)} />

@@ -515,6 +515,8 @@ function FirstSniffCard({ dog1, dog2, park, sortTime }) {
 
 // ── User post card ────────────────────────────────────────────────────────────
 function UserPostCard({ post }) {
+  const { myDogLive } = useApp()
+  const activeDog = myDogLive ?? myDog
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       {post.photoUrl && (
@@ -522,19 +524,19 @@ function UserPostCard({ post }) {
       )}
       <div className="p-4 pb-2">
         <div className="flex items-start gap-3">
-          <Link to={`/dog/${myDog.id}`} className="flex-shrink-0">
-            <DogAvatar dog={myDog} size="md" showStatus />
+          <Link to={`/dog/${activeDog.id}`} className="flex-shrink-0">
+            <DogAvatar dog={activeDog} size="md" showStatus />
           </Link>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <Link to={`/dog/${myDog.id}`} className="font-bold text-gray-900 hover:text-[#1D9E75] transition-colors">
-                {myDog.name}
+              <Link to={`/dog/${activeDog.id}`} className="font-bold text-gray-900 hover:text-[#1D9E75] transition-colors">
+                {activeDog.name}
               </Link>
               <span className="text-[11px] text-gray-400 flex-shrink-0">
                 {timeAgo(new Date(post.createdAt).getTime())}
               </span>
             </div>
-            <p className="text-[11px] text-gray-400 mt-0.5">{myDog.breed} · {myDog.age}yr</p>
+            <p className="text-[11px] text-gray-400 mt-0.5">{activeDog.breed} · {activeDog.age}yr</p>
             {post.parkName && (
               <p className="text-xs text-[#1D9E75] font-semibold mt-0.5">📍 {post.parkName}</p>
             )}

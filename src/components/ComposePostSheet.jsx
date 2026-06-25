@@ -5,7 +5,8 @@ import { myDog } from '../data/sample'
 import { useApp } from '../context/AppContext'
 
 export default function ComposePostSheet({ onClose }) {
-  const { addFeedPost, addStory } = useApp()
+  const { addFeedPost, addStory, myDogLive } = useApp()
+  const activeDog = myDogLive ?? myDog
   const [photoUrl, setPhotoUrl] = useState(null)
   const [caption, setCaption] = useState('')
   const [postToStory, setPostToStory] = useState(false)
@@ -19,7 +20,7 @@ export default function ComposePostSheet({ onClose }) {
     addFeedPost({
       id: `post-${Date.now()}`,
       type: 'standalone',
-      dogId: myDog.id,
+      dogId: activeDog.id,
       photoUrl,
       caption: caption.trim(),
       parkId: null,
@@ -78,10 +79,10 @@ export default function ComposePostSheet({ onClose }) {
         <div className="px-4 py-4 flex flex-col gap-4" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
           {/* Author */}
           <div className="flex items-center gap-3">
-            <DogAvatar dog={myDog} size="md" />
+            <DogAvatar dog={activeDog} size="md" />
             <div>
-              <p className="font-bold text-gray-900 text-sm">{myDog.name}</p>
-              <p className="text-xs text-gray-400">{myDog.breed} · Posting to BarkSpace</p>
+              <p className="font-bold text-gray-900 text-sm">{activeDog.name}</p>
+              <p className="text-xs text-gray-400">{activeDog.breed} · Posting to BarkSpace</p>
             </div>
           </div>
 
