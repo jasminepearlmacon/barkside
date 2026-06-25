@@ -109,6 +109,9 @@ export function AppProvider({ children }) {
   const [myDogProfile, setMyDogProfileRaw] = useState(() => {
     try { return loadStorage()?.myDogProfile ?? null } catch { return null }
   })
+  const [userAccount, setUserAccountRaw] = useState(() => {
+    try { return loadStorage()?.userAccount ?? null } catch { return null }
+  })
 
   const persist = useCallback((patch) => {
     try {
@@ -141,10 +144,11 @@ export function AppProvider({ children }) {
     })
   }, [persist])
 
-  const completeOnboarding = useCallback((dogProfile) => {
+  const completeOnboarding = useCallback((dogProfile, account) => {
     setOnboardingComplete(true)
     setMyDogProfileRaw(dogProfile)
-    persist({ onboardingComplete: true, myDogProfile: dogProfile })
+    if (account) setUserAccountRaw(account)
+    persist({ onboardingComplete: true, myDogProfile: dogProfile, ...(account ? { userAccount: account } : {}) })
   }, [persist])
 
   const resetOnboarding = useCallback(() => {
@@ -457,7 +461,7 @@ export function AppProvider({ children }) {
       coCheckins, recordCoCheckin, getFriendship, getFriendsForLife,
       firstPupOfYear, claimFirstPupOfYear, getFirstPupOfYear,
       notifReadIds, markNotifRead, markAllNotifsRead,
-      onboardingComplete, myDogProfile, completeOnboarding, resetOnboarding,
+      onboardingComplete, myDogProfile, userAccount, completeOnboarding, resetOnboarding,
       myCheckin, myDogLive, checkIn, checkOut, myCheckInHistory,
       playdates, addPlaydate, updatePlaydate,
     }}>

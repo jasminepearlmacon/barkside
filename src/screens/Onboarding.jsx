@@ -85,7 +85,94 @@ function StepWelcome({ onNext }) {
   )
 }
 
-// ─── Step 2: Add your dog ─────────────────────────────────────────────────────
+// ─── Step 2: Create Account ───────────────────────────────────────────────────
+function StepAccount({ data, onChange, onNext }) {
+  const [showPassword, setShowPassword] = useState(false)
+  const [errors, setErrors] = useState({})
+
+  const validate = () => {
+    const e = {}
+    if (!data.email.trim()) e.email = 'Email is required'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) e.email = 'Enter a valid email'
+    if (!data.username.trim()) e.username = 'Username is required'
+    else if (data.username.length < 3) e.username = 'At least 3 characters'
+    else if (!/^[a-zA-Z0-9_]+$/.test(data.username)) e.username = 'Letters, numbers, and _ only'
+    if (!data.password) e.password = 'Password is required'
+    else if (data.password.length < 8) e.password = 'At least 8 characters'
+    if (data.password !== data.confirmPassword) e.confirmPassword = "Passwords don't match"
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  const handleNext = () => { if (validate()) onNext() }
+
+  const field = (label, key, type = 'text', placeholder = '') => (
+    <label className="block mb-4">
+      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">{label}</span>
+      <div className="relative">
+        <input
+          type={key === 'password' || key === 'confirmPassword' ? (showPassword ? 'text' : 'password') : type}
+          value={data[key]}
+          onChange={e => { onChange({ [key]: e.target.value }); setErrors(prev => ({ ...prev, [key]: null })) }}
+          placeholder={placeholder}
+          autoComplete={key === 'email' ? 'email' : key === 'username' ? 'username' : 'off'}
+          className={`w-full px-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 transition ${errors[key] ? 'ring-2 ring-red-300' : 'focus:ring-[#1D9E75]/30'}`}
+        />
+        {(key === 'password' || key === 'confirmPassword') && key === 'password' && (
+          <button
+            type="button"
+            onClick={() => setShowPassword(v => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-semibold"
+          >
+            {showPassword ? 'Hide' : 'Show'}
+          </button>
+        )}
+      </div>
+      {errors[key] && <p className="text-xs text-red-500 mt-1">{errors[key]}</p>}
+    </label>
+  )
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto px-5 pt-2 pb-4">
+        <h2 className="text-xl font-black text-gray-900 mb-1">Create your account</h2>
+        <p className="text-sm text-gray-500 mb-5">Your login details — keep these safe 🔒</p>
+        {field('Email', 'email', 'email', 'you@example.com')}
+        <label className="block mb-4">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5 block">Username</span>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">@</span>
+            <input
+              type="text"
+              value={data.username}
+              onChange={e => { onChange({ username: e.target.value.replace(/[^a-zA-Z0-9_]/g, '') }); setErrors(prev => ({ ...prev, username: null })) }}
+              placeholder="coolpawrent"
+              autoComplete="username"
+              className={`w-full pl-8 pr-4 py-3 bg-gray-100 rounded-xl text-sm text-gray-800 placeholder-gray-400 outline-none focus:ring-2 transition ${errors.username ? 'ring-2 ring-red-300' : 'focus:ring-[#1D9E75]/30'}`}
+            />
+          </div>
+          {errors.username && <p className="text-xs text-red-500 mt-1">{errors.username}</p>}
+        </label>
+        {field('Password', 'password', 'password', 'Min. 8 characters')}
+        {field('Confirm Password', 'confirmPassword', 'password', 'Repeat your password')}
+        <p className="text-[11px] text-gray-400 mt-2">
+          By continuing you agree to Barkside's Terms of Service and Privacy Policy.
+        </p>
+      </div>
+      <div className="px-5 py-4 border-t border-gray-100">
+        <button
+          onClick={handleNext}
+          className="w-full py-4 rounded-2xl font-black text-white text-base transition-all active:scale-95"
+          style={{ background: '#1D9E75' }}
+        >
+          Continue →
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ─── Step 3: Add your dog ─────────────────────────────────────────────────────
 function StepAddDog({ data, onChange, onNext }) {
   const photoInputRef = useRef(null)
 
@@ -484,12 +571,17 @@ function StepMeetNiko({ dogName, onFinish }) {
 }
 
 // ─── Main Onboarding component ────────────────────────────────────────────────
-const STEPS = ['welcome', 'dog', 'personality', 'parks', 'customize', 'niko']
+const STEPS = ['welcome', 'account', 'dog', 'personality', 'parks', 'customize', 'niko']
 
 export default function Onboarding() {
   const { completeOnboarding, setDogPhoto, setProfileCustomization } = useApp()
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
+
+  // Account data
+  const [accountData, setAccountData] = useState({
+    email: '', username: '', password: '', confirmPassword: '',
+  })
 
   // Dog data
   const [dogData, setDogData] = useState({
@@ -502,6 +594,7 @@ export default function Onboarding() {
     profileEmoji: null, accentColor: '#1D9E75', theme: 'classic', overlay: null,
   })
 
+  const updateAccount = (patch) => setAccountData(prev => ({ ...prev, ...patch }))
   const updateDog = (patch) => setDogData(prev => ({ ...prev, ...patch }))
   const updateCustom = (patch) => setCustomization(prev => ({ ...prev, ...patch }))
 
@@ -536,7 +629,11 @@ export default function Onboarding() {
       theme: customization.theme,
     }
 
-    completeOnboarding(profile)
+    const account = {
+      email: accountData.email.trim(),
+      username: accountData.username.trim(),
+    }
+    completeOnboarding(profile, account)
 
     // Apply photo and customizations to the existing systems
     if (dogData.photo) {
@@ -601,11 +698,12 @@ export default function Onboarding() {
           {/* Step content */}
           <div className="flex-1 overflow-hidden flex flex-col">
             {step === 0 && <StepWelcome onNext={next} />}
-            {step === 1 && <StepAddDog data={dogData} onChange={updateDog} onNext={next} />}
-            {step === 2 && <StepPersonality selected={personality} onToggle={togglePersonality} onNext={next} />}
-            {step === 3 && <StepParks selected={selectedParks} onToggle={togglePark} onNext={next} />}
-            {step === 4 && <StepCustomize data={customization} onChange={updateCustom} onNext={next} />}
-            {step === 5 && <StepMeetNiko dogName={dogData.name} onFinish={finish} />}
+            {step === 1 && <StepAccount data={accountData} onChange={updateAccount} onNext={next} />}
+            {step === 2 && <StepAddDog data={dogData} onChange={updateDog} onNext={next} />}
+            {step === 3 && <StepPersonality selected={personality} onToggle={togglePersonality} onNext={next} />}
+            {step === 4 && <StepParks selected={selectedParks} onToggle={togglePark} onNext={next} />}
+            {step === 5 && <StepCustomize data={customization} onChange={updateCustom} onNext={next} />}
+            {step === 6 && <StepMeetNiko dogName={dogData.name} onFinish={finish} />}
           </div>
         </div>
       </div>
