@@ -69,7 +69,7 @@ function StepWelcome({ onNext, onSignIn }) {
         </h1>
         <button
           onClick={onNext}
-          className="w-full py-4 rounded-2xl font-black text-lg text-white shadow-xl active:scale-95 transition-transform"
+          className="mx-auto block w-full max-w-[220px] py-3 rounded-2xl font-bold text-base text-white shadow-lg active:scale-95 transition-transform"
           style={{ background: '#1D9E75' }}
         >
           Get started
